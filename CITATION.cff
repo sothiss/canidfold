@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use canidfold in your research, please cite it using these metadata."
+title: "canidfold: Deterministic structural biology gap auditor and ModelCIF preparation pipeline for Canidae"
+type: software
+version: "0.1.0"
+date-released: "2026-12-30"
+license: MIT
+repository-code: "https://github.com/sothiss/canidfold"
+url: "https://github.com/sothiss/canidfold"
+keywords:
+  - structural-biology
+  - canidae
+  - uniprot
+  - alphafold
+  - modelcif
+  - 3d-beacons
+  - open-science
+authors:
+  - family-names: "Severi Gonçalves"
+    given-names: "Alice"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"

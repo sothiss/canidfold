@@ -1,0 +1,16 @@
+{
+  "audited_at": "2026-12-30T19:07:43.497049Z",
+  "uniprot_release": "2026_04",
+  "uniprot_total_results": 16629,
+  "exported_count": 200,
+  "validation_error_count": 0,
+  "query": "(taxonomy_id:9608) AND NOT (database:alphafolddb) AND (proteome:UP001652641) AND (length:[200 TO 850]) AND (fragment:false)",
+  "taxon_id": 9608,
+  "proteome_id": "UP001652641",
+  "min_length": 200,
+  "max_length": 850,
+  "exclude_fragments": true,
+  "limit": 200,
+  "tool_version": "0.1.0",
+  "license": "CC-BY-4.0"
+}

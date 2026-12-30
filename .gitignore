@@ -1,0 +1,26 @@
+# Python / uv environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Testing, linting, and coverage artifacts
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Heavy or transient audit outputs (keep *.meta.json, *.report.md, and data/fasta/*.fasta)
+data/manifests/*.jsonl
+data/manifests/*.parquet
+data/manifests/*.tmp
+*.tmp

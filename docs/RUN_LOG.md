@@ -1,0 +1,86 @@
+# canidfold Run Log
+
+Append-only register of live UniProtKB / AlphaFold DB v6 audits and exported FASTA artifacts, with exact disk byte sizes and SHA-256 checksums. Heavy `.jsonl` and `.parquet` manifests are excluded from Git (see ADR-004) and retained for GitHub Release / Zenodo archival.
+
+---
+
+## 2026-12-30 — Canidae 50-Entry Smoke Audit (`taxonomy_id:9608`)
+
+- **Command:** `uv run canidfold audit --limit 50`
+- **Timestamp (UTC):** `2026-12-30T18:53:22.851269+00:00`
+- **UniProt Release:** `2026_04`
+- **Query:** `(taxonomy_id:9608) AND NOT (database:alphafolddb)`
+- **Counts:** `X-Total-Results = 40,608` | `exported_count = 50` (limited) | `afdb_errors = 0` | `drift = 0`
+- **Breakdown:** `fragment`: 24, `ambiguous_residues`: 15, `exceeds_afdb_length`: 6, `missing_in_afdb`: 4, `selenoprotein`: 1 (`local_rtx_3060`: 2 — `P49823`, `P54835`).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_taxon9608_20261230T185322Z.jsonl` | 70,693 | `8a01137714e413a2e977024ff4c4049747c54d02caa686fa802c3507302e2e46` |
+| `data/manifests/canidfold_taxon9608_20261230T185322Z.parquet` | 48,425 | `1ea4c330e7ef282d16ff36f6b4ac34489eec27154089bc96338e970eef512216` |
+| `data/manifests/canidfold_taxon9608_20261230T185322Z.meta.json` | 405 | `c42c1743599dc7eea576fe04c8b223d181f0d450da3a07a632e0b05ec2b35687` |
+
+---
+
+## 2026-12-30 — Pilot Swiss-Prot FASTA Export (`local_rtx_3060`)
+
+- **Command:** `uv run canidfold export-fasta data/manifests/canidfold_taxon9608_20261230T185322Z.jsonl --tier local_rtx_3060 --limit 25 --out data/fasta/pilot_local_rtx_3060.fasta`
+- **Entries (2):**
+  - `>P49823|9615|2|F2DEC6B9D5370AC3` (388 aa)
+  - `>P54835|9615|2|75A26E015DF22181` (450 aa)
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/fasta/pilot_local_rtx_3060.fasta` | 926 | `bbc826e4c7e908187b5f1bbf0e38d5dd8ab18a0c893cad457235ae4aa9b294ba` |
+
+---
+
+## 2026-12-30 — Full Domestic Dog Reference Proteome Audit (`UP000805418`)
+
+- **Command:** `uv run canidfold audit --proteome UP000805418`
+- **Duration:** `1m32s`
+- **Timestamp (UTC):** `2026-12-30T18:58:29.420700+00:00`
+- **UniProt Release:** `2026_04`
+- **Query:** `(taxonomy_id:9608) AND NOT (database:alphafolddb) AND (proteome:UP000805418)`
+- **Counts:** `X-Total-Results = 4,031` | `exported_count = 4,031` | `afdb_errors = 0` | `drift = 0`
+- **Triage (pre-`below_afdb_min_length` / `exceeds_trembl_afdb_length`):** `cloud_burst`: 3,302, `domain_split_required`: 439, `local_rtx_3060`: 246 (1 entry `< 16 aa`: `A0A8I3P5N5`, 15 aa), `quarantine_do_not_fold`: 40, `local_rtx_3060_caution`: 3, `special_selenoprotein`: 1.
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_taxon9608_UP000805418_20261230T185829Z.jsonl` | 10,358,694 | `a2abff920674f90c2f4b2225a33be11b1abfcde60b3120d6111b5b123101b623` |
+| `data/manifests/canidfold_taxon9608_UP000805418_20261230T185829Z.parquet` | 7,391,053 | `a5e93769d1d91b29e474a4804ac0bdfb48b47d0828e7720518cf5e9096930ce5` |
+| `data/manifests/canidfold_taxon9608_UP000805418_20261230T185829Z.meta.json` | 444 | `0031e2985e1595a5d6d8fcf9817477711fc9729ec5f288cb47cd1b8c3a2a9acd` |
+
+---
+
+## 2026-12-30 — Bounded Red Fox Sample Audit (`UP001652641`, limit 200)
+
+- **Command:** `uv run canidfold audit --proteome UP001652641 --min-len 200 --max-len 850 --exclude-fragments --limit 200 --out-dir data/manifests`
+- **Timestamp (UTC):** `2026-12-30T19:07:43.497049+00:00`
+- **UniProt Release:** `2026_04`
+- **Query:** `(taxonomy_id:9608) AND NOT (database:alphafolddb) AND (proteome:UP001652641) AND (length:[200 TO 850]) AND (fragment:false)`
+- **Counts:** `X-Total-Results = 16,629` | `exported_count = 200` (limited) | `afdb_errors = 0` | `drift = 0`
+- **Triage:** `local_rtx_3060`: 198 (`missing_in_afdb`), `quarantine_do_not_fold`: 2 (`ambiguous_residues`).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_taxon9608_UP001652641_20261230T190743Z.jsonl` | 254,514 | `8343a117949bb8b23aeb0c431a554227daa732acf1dafd7eed2a07b38973d795` |
+| `data/manifests/canidfold_taxon9608_UP001652641_20261230T190743Z.parquet` | 105,237 | `47f78563c9fd096f9000235667759471cfa14f446a2f8479d72701f454654a6e` |
+| `data/manifests/canidfold_taxon9608_UP001652641_20261230T190743Z.meta.json` | 518 | `af2b026f8caa3a5df07c293fec290932555f468c7cb9b9df6b70f1b01b1a928a` |
+
+---
+
+## 2026-12-30 — Full Dingo Reference Proteome Audit (`UP000694391`)
+
+- **Command:** `uv run canidfold audit --proteome UP000694391 --out-dir data/manifests`
+- **Duration:** `1m10s`
+- **Timestamp (UTC):** `2026-12-30T19:07:51.321589+00:00`
+- **UniProt Release:** `2026_04`
+- **Query:** `(taxonomy_id:9608) AND NOT (database:alphafolddb) AND (proteome:UP000694391)`
+- **Counts:** `X-Total-Results = 2,945` | `exported_count = 2,945` | `afdb_errors = 0` | `drift = 0`
+- **Triage (pre-`exceeds_trembl_afdb_length`):** `cloud_burst`: 2,607, `domain_split_required`: 335, `quarantine_do_not_fold`: 3 (`ambiguous_residues`).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.jsonl` | 7,826,961 | `d4571e1a082b8e1893d8a3d24c1453136b6afb3675e3ea2b6ddfe3f63e227bb4` |
+| `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.parquet` | 5,677,390 | `d7d49d8603fed6427191f75501124da6f040e901b945ded6afb84482bdab8200` |
+| `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.meta.json` | 475 | `af6ba442b9e09b6664097d4e00ea6813e46267179eac3154ca362a99fb298f42` |
