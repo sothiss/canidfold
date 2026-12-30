@@ -3,17 +3,18 @@
 **Project Name:** `canidfold`
 **Core Objective:** Deterministic structural biology gap auditor and ModelCIF preparation pipeline for the Canidae family (`taxonomy_id:9608`), producing open-licensed, provenance-pinned datasets ready for ModelArchive and 3D-Beacons deposition[cite: 7, 8].
 **Current Phase / Milestone:** End of Phase 1 (Deterministic Gap Auditor CLI verified; preparing clean `v0.1.0` initial GitHub commit and entering Phase 2: Sequence QA & Pilot Cohort Selection).
-**Workspace:** `C:\Users\alice\canidfold` (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
+**Workspace:** `canidfold` repo root (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
 
 ---
 
 ## 1. Active Context
 
-- **Current Focus:** Finalizing repository hygiene (`.gitignore`, dual licenses, `CITATION.cff`, `docs/RUN_LOG.md`, `docs/DECISIONS.md`), closing one `GapReason` taxonomy refinement (`exceeds_trembl_afdb_length` for unreviewed `1,281–2,700 aa` proteins), and publishing `v0.1.0` to GitHub.
+- **Current Focus:** Ready to publish clean `v0.1.0` initial GitHub commit and transition to Phase 2 cohort curation & `check-drift`.
 - **Working Branch / Scope:** `main` (pre-initial commit). Code scope is CPU-only auditing and FASTA export; local GPU folding (WSL2 / RTX 3060 12GB) is gated behind Phase 2 cohort approval.
 - **Active Hypotheses / Open Questions:**
-  - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fall into `local_rtx_3060` (`<= 850 aa`), of which only `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining `244` TrEMBL entries begin at `15 aa` (length distribution inspection pending).
-  - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze.
+  - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
+  - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
+  - Dingo (`UP000694391`, `2,945` entries) has `0` `local_rtx_3060` gaps — every non-quarantined missing entry lies above the AFDB cutoff wall (`2,607` `cloud_burst`, `335` `domain_split_required`, `3` `ambiguous_residues`).
   - Silent sequence drift among Canidae entries that *do* have `database:alphafolddb` has not yet been sampled live (planned for Phase 2 `check-drift` subcommand).
 
 ---
@@ -27,26 +28,23 @@
 - [x] Executed 50-entry Canidae smoke audit (`canidfold_taxon9608_20261230T185322Z.*`, UniProt `2026_04`, `X-Total-Results=40,608`) with zero API or validation errors.
 - [x] Executed full Domestic Dog reference proteome audit (`UP000805418`, `canidfold_taxon9608_UP000805418_20261230T185829Z.*`): `4,031 / 4,031` rows verified in `1m32s`, `0` API errors, `0` provenance nulls.
 - [x] Exported 2-target Swiss-Prot pilot smoke-test FASTA (`data/fasta/pilot_local_rtx_3060.fasta`): `>P49823|9615|2|F2DEC6B9D5370AC3` (388 aa) and `>P54835|9615|2|75A26E015DF22181` (450 aa).
-- [x] Passed independent forensic verification: `25/25` unit tests passing in `0.69s`, `0` occurrences of `xref:alphafolddb`, `0` nulls in required ModelArchive provenance columns.
+- [x] Inspected local Dog (`UP000805418`) `local_rtx_3060` length buckets (`<16 aa`: 1, `16–49 aa`: 0, `50–199 aa`: 70, `200–850 aa`: 175) and identified the top 15 longest clean targets (`678–844 aa`).
+- [x] Executed full Dingo reference proteome audit (`UP000694391`, `2,945 / 2,945` rows verified in `1m10s`, `0` API errors) and bounded Red Fox sample (`UP001652641`, `--min-len 200 --max-len 850 --exclude-fragments --limit 200`, `198` `local_rtx_3060` / `2` quarantined); both logged with SHA-256 hashes in `docs/RUN_LOG.md`.
+- [x] Confirmed `src/canidfold/cli.py` `load_manifest` exception blocks re-raise cleanly and hardened `_atomic_write_text` / `_atomic_write_parquet` with `.tmp` cleanup on failure.
+- [x] Added `exceeds_trembl_afdb_length` classification for unreviewed (`reviewed=False`) `1,281–2,700 aa` entries missing from AFDB (keeping `compute_tier=cloud_burst`).
+- [x] Created root open-science & Git hygiene files: `LICENSE`, `DATA_LICENSE`, `.gitignore`, `CITATION.cff`, `docs/DECISIONS.md`, `docs/RUN_LOG.md`, and `docs/CHECKPOINT.md`.
+- [x] Verified `README.md` plain `git clone` URL and relative `LICENSE`/`DATA_LICENSE` links, and checked off Phase 1 in Roadmap.
+- [x] Instrumented `pytest-cov` and verified full suite: `32/32 passed in 0.59s` (`85%` total statement coverage, `100%` on `triage.py`), `0` occurrences of `xref:alphafolddb`, `0` nulls in required ModelArchive provenance columns.
 
 ### In Progress
-- [ ] Confirm `src/canidfold/cli.py` lines 154 and 170 re-raise cleanly after atomic `.tmp` cleanup.
-- [ ] Add `exceeds_trembl_afdb_length` classification for unreviewed (`reviewed=False`) `1,281–2,700 aa` entries missing from AFDB.
-- [ ] Create root open-science & Git hygiene files: `LICENSE`, `DATA_LICENSE`, `.gitignore`, `CITATION.cff`, `docs/DECISIONS.md`, `docs/RUN_LOG.md`, and `docs/CHECKPOINT.md`.
-- [ ] Verify `README.md` links on disk and check off Phase 1 in Roadmap.
+- None (awaiting user `v0.1.0` commit, push, and tag).
 
 ### Next Up (Prioritized)
-1. **Publish `v0.1.0` to GitHub:** Run pre-push verification commands, confirm no `.parquet`/`.jsonl` blobs are staged, commit to `main`, push, and tag `v0.1.0`.
-2. **Local Inspection of Dog `local_rtx_3060` Bucket (0 API calls):** Bucket the `246` `UP000805418` entries (`<16`, `16–49`, `50–199`, `200–850 aa`) and list top 15 longest clean targets.
-3. **Run Phase 2 Reference Audits:**
-   - Full Dingo (`UP000694391`, `2,945` entries).
-   - Bounded Red Fox sample (`UP001652641`, `--min-len 200 --max-len 850 --exclude-fragments --limit 200`).
-4. **Instrument Code Coverage:** Add `pytest-cov` to dev dependencies and record exact statement/branch coverage in Section 4.
-5. **Phase 3 Kickoff (WSL2 / RTX 3060 12GB):** Install LocalColabFold inside native WSL2 (`~/canidfold-fold`), enable `JAX_COMPILATION_CACHE_DIR`, and smoke-test folding on `P49823` and `P54835`.
+1. **Publish `v0.1.0` to GitHub:** User reviews `git status`, confirms no `.parquet`/`.jsonl` blobs are staged, commits to `main`, pushes, and tags `v0.1.0`.
+2. **Phase 2 Cohort Selection & Drift Audit:** Implement `canidfold check-drift` against Canidae entries that carry `database:alphafolddb` and curate a 15–25 protein pilot cohort (`<= 850 aa`).
+3. **Phase 3 Kickoff (WSL2 / RTX 3060 12GB):** Install LocalColabFold inside native WSL2 (`~/canidfold-fold`), enable `JAX_COMPILATION_CACHE_DIR`, and smoke-test folding on `P49823` and `P54835`.
 
 ### Blockers & Technical Debt
-- **Debt-01:** `GapReason` currently merges unreviewed `1,281–2,700 aa` TrEMBL policy exclusions into generic `missing_in_afdb`.
-- **Debt-02:** `pytest-cov` is not yet configured; line/branch coverage percentages are unmeasured.
 - **Debt-03:** Live sequence-drift scanning against entries that *do* carry `database:alphafolddb` is not yet implemented (`canidfold check-drift`).
 
 ---
@@ -60,7 +58,7 @@
 - **Consequences:** Ensures clean legal redistribution and compatibility with ModelArchive and AFDB Collaborator Datasets; gives up free AlphaFold Server compute for public dataset generation.
 
 ### ADR-002: Deterministic AFDB v6 Exclusion & Hardware Triage Taxonomy
-- **Status:** Accepted (Refinement in progress for `exceeds_trembl_afdb_length`)
+- **Status:** Accepted
 - **Context:** Raw UniProt Canidae queries mix genuine missing structures with AFDB policy exclusions (`<16 aa`, `>1,280 aa` TrEMBL, `>2,700 aa` global), selenoproteins (`U`), fragments, and ambiguous residues (`X`, `B`, `Z`, `J`), while local folding is bounded by RTX 3060 12 GB VRAM[cite: 7, 8].
 - **Decision:** Enforce deterministic classification in `src/canidfold/triage.py` into 7 mutually exclusive `ComputeTier` values (`none_already_modeled`, `local_rtx_3060`, `local_rtx_3060_caution`, `cloud_burst`, `domain_split_required`, `special_selenoprotein`, `quarantine_do_not_fold`) and refuse FASTA export for quarantined targets by default[cite: 7, 8].
 - **Consequences:** Prevents wasted GPU cycles on fragments/ambiguous sequences and cleanly separates local 12 GB workloads (`<= 850 aa`) from cloud bursts (`1,001–2,700 aa`)[cite: 7, 8].
@@ -86,7 +84,7 @@
   - `uv run pytest -v`
   - `uv run pytest --cov=canidfold --cov-report=term-missing`
 - **Coverage Metrics (as of 2026-12-30):**
-  - Unit Test Suite: **32/32 passed in `1.66s`** (`Python 3.12.13`, `pytest 9.2.0`, `pytest-cov 7.1.0`, `respx 0.23.1`).
+  - Unit Test Suite: **32/32 passed in `0.59s`** (`Python 3.12.13`, `pytest 9.2.0`, `pytest-cov 7.1.0`, `respx 0.23.1`).
   - Statement Coverage: **85% total (`675` statements, `101` missed)**
     - `src/canidfold/__init__.py`: **80%** (`5` stmts, `1` miss)
     - `src/canidfold/afdb.py`: **73%** (`93` stmts, `25` miss)
@@ -98,18 +96,18 @@
   - `tests/test_triage.py`: Length boundaries (`15`, `16`, `850`, `851`, `1000`, `1001`, `2700`, `2701`), ambiguous residues (`X`, `B`, `Z`, `J`), selenoprotein (`U`) precedence, `database:alphafolddb` invariant, `Link`-header pagination + retry, reviewed vs unreviewed parsing, malformed-record exceptions, AFDB exact match / drift / 404 / retry exhaustion across all 6 pinned accessions (`P49823`, `A0ABM4Y7F2`, `P49894`, `P01874`, `Q8WMS6`, `O97592`), CLI end-to-end (`audit`, `summarize`, `export-fasta`), and empty manifest handling[cite: 8].
   - Live Parquet Integrity (`UP000805418`): `4,031 / 4,031` rows, `0` nulls in all required provenance columns.
 - **Uncovered / Fragile Areas:**
-  - `reviewed=False` vs `reviewed=True` split in `1,281–2,700 aa` (`exceeds_trembl_afdb_length`) not yet implemented/tested.
   - Live HTTP `200` drift path tested only with `respx` mocks (no live drift integration test yet).
-  - `cli.py` lines 154 & 170 `except Exception:` blocks awaiting explicit inspection.
+  - Error-path branches in `afdb.py` (73%) and `uniprot.py` (80%) can be expanded in Phase 2.
 - **Performance / Throughput Benchmark:**
   - Live Dog full audit (`4,031` entries, `Semaphore(10)`): **`1m32s`** (~43.8 entries/sec), `0` HTTP 429/5xx failures.
+  - Live Dingo full audit (`2,945` entries, `Semaphore(10)`): **`1m10s`** (~42.1 entries/sec), `0` HTTP 429/5xx failures.
 
 ---
 
 ## 5. Milestone Timeline
 
 - **2026-12-30 — Phase 0 Complete:** Verified UniProtKB `database:alphafolddb` filtering, identified `40,608` Canidae entries lacking AFDB links, and cataloged real edge cases (`P49823`, `A0ABM4Y7F2`, `P49894`, `P01874`, `Q8WMS6`, `O97592`)[cite: 7, 8].
-- **2026-12-30 — Phase 1 Complete (Pre-Tag):** Built and verified `canidfold` CLI (`25/25` tests passing), completed full `UP000805418` Domestic Dog baseline audit (`4,031` entries, UniProt `2026_04`), and exported 2-target Swiss-Prot pilot FASTA (`P49823`, `P54835`).
+- **2026-12-30 — Phase 1 Complete (`v0.1.0` Ready):** Built and verified `canidfold` CLI (`32/32` tests passing, `85%` coverage, `100%` on `triage.py`), completed full `UP000805418` Dog (`4,031` entries) and `UP000694391` Dingo (`2,945` entries) audits plus bounded `UP001652641` Red Fox sample (`200` entries), exported 2-target Swiss-Prot pilot FASTA (`P49823`, `P54835`), and finalized open-science repo hygiene files.
 
 ---
 

@@ -9,6 +9,8 @@ No live UniProtKB or AlphaFold DB requests are made.
 from __future__ import annotations
 
 import json
+import tempfile
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -588,8 +590,18 @@ async def test_check_afdb_batch_all_six_canidae_accessions() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture
+def work_dir() -> Iterator[Path]:
+    """Provide an isolated temporary directory without pytest's Windows symlink teardown."""
+    with tempfile.TemporaryDirectory(
+        prefix="canidfold_test_",
+        ignore_cleanup_errors=True,
+    ) as tmp:
+        yield Path(tmp)
+
+
 @respx.mock
-def test_cli_audit_summarize_and_export_fasta(tmp_path: Path) -> None:
+def test_cli_audit_summarize_and_export_fasta(work_dir: Path) -> None:
     entries = _fixture_entries()
     respx.get(url=UNIPROT_SEARCH_URL).mock(
         return_value=httpx.Response(
@@ -629,7 +641,7 @@ def test_cli_audit_summarize_and_export_fasta(tmp_path: Path) -> None:
                 return_value=httpx.Response(404)
             )
 
-    out_dir = tmp_path / "manifests"
+    out_dir = work_dir / "manifests"
     audit_res = runner.invoke(app, ["audit", "--taxon", "9608", "--out-dir", str(out_dir)])
     assert audit_res.exit_code == 0, audit_res.output
 
@@ -716,7 +728,7 @@ def test_cli_audit_summarize_and_export_fasta(tmp_path: Path) -> None:
     assert ">O97592|9615|2|6666666666666666" in allow_res.output
 
 
-def test_write_and_load_empty_manifest(tmp_path: Path) -> None:
+def test_write_and_load_empty_manifest(work_dir: Path) -> None:
     meta = AuditRunMetadata(
         audited_at=datetime.now(UTC),
         uniprot_release="2026_05",
@@ -725,7 +737,7 @@ def test_write_and_load_empty_manifest(tmp_path: Path) -> None:
         query="(taxonomy_id:9608) AND NOT (database:alphafolddb)",
         taxon_id=9608,
     )
-    jsonl_path, parquet_path, meta_path = write_manifest([], meta, tmp_path, "empty")
+    jsonl_path, parquet_path, meta_path = write_manifest([], meta, work_dir, "empty")
     assert json.loads(meta_path.read_text(encoding="utf-8"))["exported_count"] == 0
 
     j_records, j_meta = load_manifest(jsonl_path)
