@@ -42,14 +42,24 @@ def build_uniprot_query(
     min_len: int | None = None,
     max_len: int | None = None,
     only_missing_afdb_xref: bool = True,
+    only_with_afdb_xref: bool = False,
+    reviewed_only: bool = False,
     exclude_fragments: bool = False,
 ) -> str:
     """Build a verified UniProtKB query using ``database:alphafolddb`` (never ``xref:``)."""
+    if only_missing_afdb_xref and only_with_afdb_xref:
+        raise ValueError(
+            "only_missing_afdb_xref and only_with_afdb_xref cannot both be True."
+        )
     clauses: list[str] = [f"(taxonomy_id:{taxon_id})"]
     if only_missing_afdb_xref:
         clauses.append("NOT (database:alphafolddb)")
+    elif only_with_afdb_xref:
+        clauses.append("(database:alphafolddb)")
     if proteome_id:
         clauses.append(f"(proteome:{proteome_id})")
+    if reviewed_only:
+        clauses.append("(reviewed:true)")
     if min_len is not None or max_len is not None:
         lo = str(min_len) if min_len is not None else "*"
         hi = str(max_len) if max_len is not None else "*"
@@ -239,6 +249,8 @@ async def fetch_uniprot_entries(
     max_len: int | None = None,
     limit: int | None = None,
     only_missing_afdb_xref: bool = True,
+    only_with_afdb_xref: bool = False,
+    reviewed_only: bool = False,
     exclude_fragments: bool = False,
     page_size: int = 500,
     max_retries: int = 4,
@@ -251,6 +263,8 @@ async def fetch_uniprot_entries(
         min_len=min_len,
         max_len=max_len,
         only_missing_afdb_xref=only_missing_afdb_xref,
+        only_with_afdb_xref=only_with_afdb_xref,
+        reviewed_only=reviewed_only,
         exclude_fragments=exclude_fragments,
     )
     effective_page_size = min(page_size, limit) if limit is not None else page_size

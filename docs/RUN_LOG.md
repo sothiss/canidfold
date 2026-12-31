@@ -125,3 +125,32 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 
 - **Mol* Sidecar Check:** Both `P49823.cif` and `P54835.cif` loaded in the Biomolecular Structure Viewer (Mol*) with `confidence: true` and zero load errors.
 - **Git Policy (ADR-004):** `data/modelcif/**/*.cif` files are `.gitignore`d; `data/modelcif/smoke_20261230/modelcif_manifest.json` stays tracked in Git.
+
+---
+
+## 2026-12-30 — Phase 2 Sequence-Drift Smoke Check (`UP000805418`, Swiss-Prot, limit 50)
+
+- **Command:** `uv run canidfold check-drift --proteome UP000805418 --reviewed-only --limit 50 --out-dir data/manifests`
+- **Timestamp (UTC):** `2026-12-31T01:29:24.289440Z`
+- **UniProt Release:** `2026_04`
+- **Query:** `(taxonomy_id:9608) AND (database:alphafolddb) AND (proteome:UP000805418) AND (reviewed:true)`
+- **Counts:** `X-Total-Results = 809` | `checked = 50` (limited) | `already_modeled = 50` | `drifted = 0` (`0.00%`) | `missing_despite_xref = 0` | `afdb_errors = 0`
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_drift_taxon9608_UP000805418_20261231T012924Z.jsonl` | 64,032 | `22cb4d1fa6b60e59d859afdee31c117c6ac946dacfc7778feb41075085401224` |
+| `data/manifests/canidfold_drift_taxon9608_UP000805418_20261231T012924Z.parquet` | 42,463 | `227115c03d48394691b59f273df5c8087abb046085f4e8fb4c1574c3790a5ef9` |
+| `data/manifests/canidfold_drift_taxon9608_UP000805418_20261231T012924Z.meta.json` | 486 | `7e3384edb92ee1bce079f37580e44e29b02263bf25a9399d09a6594a5c58056c` |
+
+---
+
+## 2026-12-30 — Phase 2 Pilot Cohort Selection (`pilot_cohort_v1`, 20 targets)
+
+- **Command:** `uv run canidfold select-cohort --manifest data/manifests/canidfold_taxon9608_UP000805418_20261230T185829Z.parquet --manifest data/manifests/canidfold_taxon9608_UP001652641_20261230T190743Z.parquet --exclude-modelcif data/modelcif/smoke_20261230/modelcif_manifest.json --count 20 --min-len 200 --max-len 850 --out-fasta data/fasta/pilot_cohort_v1.fasta --out-cohort data/manifests/pilot_cohort_v1.cohort.json`
+- **Funnel:** `4,231` loaded → `443` `local_rtx_3060` (reclassified) → `373` (`200–850 aa`) → `371` (excluding `P49823`, `P54835`) → `356` (annotation QA) → `355` (CRC64 dedupe) → `276` (gene dedupe) → `20` selected.
+- **Composition:** `10` Domestic Dog (`9615`) + `10` Red Fox (`9627`), length `205–617 aa` (`200–399`: `8`, `400–599`: `6`, `600–850`: `6`), length-sorted ascending (`NME3`, `HSPB1`, `PSMB9`, `IFNK`, `FXN`, `LRAT`, `NOG`, `TOMT`, `MAP2K2`, `MAP2K4`, `OPRM1`, `MLNR`, `DRD2`, `ENTPD5`, `DYRK2`, `PTGS2`, `WDR1`, `XRCC6`, `RYK`, `SLC6A2`).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/fasta/pilot_cohort_v1.fasta` | 8,821 | `909e0a29317bf966e31f3ecaa8523ba4a213f9e517a8b45f2554a3ad2c03750c` |
+| `data/manifests/pilot_cohort_v1.cohort.json` | 16,125 | `965bfac56785b5d8517a4fd738318a711d5dd754d2769c06eb3d4b7485978387` |

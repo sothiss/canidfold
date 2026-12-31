@@ -309,3 +309,89 @@ class ModelCifManifest(BaseModel):
         if self.checksums != expected:
             raise ValueError("Manifest checksums mapping does not match targets 1:1.")
         return self
+
+
+class CohortSelectionCriteria(BaseModel):
+    """Deterministic QA and stratification rules used to select a pilot folding cohort."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target_count: int = Field(ge=1)
+    tier: ComputeTier = ComputeTier.LOCAL_RTX_3060
+    min_len: int = Field(default=200, ge=16)
+    max_len: int = Field(default=850, ge=16)
+    dedupe_genes: bool = True
+    require_gene_name: bool = True
+    exclude_uncharacterized: bool = True
+    exclude_loc_genes: bool = True
+    balance_by_organism: bool = True
+    stratify_by_length: bool = True
+    excluded_accessions: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate_criteria(self) -> CohortSelectionCriteria:
+        if self.min_len > self.max_len:
+            raise ValueError(
+                f"min_len ({self.min_len}) must be <= max_len ({self.max_len})."
+            )
+        if self.tier == ComputeTier.QUARANTINE_DO_NOT_FOLD:
+            raise ValueError("Refusing to select cohort from quarantine_do_not_fold tier.")
+        return self
+
+
+class CohortEntry(BaseModel):
+    """Selected pilot cohort entry with pinned UniProt provenance and length stratum."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    accession: str = Field(min_length=1)
+    uniprot_id: str | None = None
+    gene_name: str | None = None
+    protein_name: str | None = None
+    organism_name: str = Field(min_length=1)
+    taxon_id: int = Field(ge=1)
+    proteome_ids: list[str] = Field(default_factory=list)
+    reviewed: bool
+    sequence_length: int = Field(ge=16)
+    sequence_version: int = Field(ge=1)
+    sequence_crc64: str = Field(min_length=1)
+    last_sequence_update_date: date
+    gap_reason: GapReason
+    compute_tier: ComputeTier
+    length_bucket: str = Field(min_length=1)
+    fasta_header: str = Field(min_length=1)
+    source_manifest: str = Field(min_length=1)
+
+
+class CohortManifest(BaseModel):
+    """Deterministic cohort selection manifest recording filter funnel and FASTA checksum."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = "1.0.0"
+    created_at: datetime
+    tool_version: str = "0.1.0"
+    license: str = "CC-BY-4.0"
+    criteria: CohortSelectionCriteria
+    input_manifests: list[str]
+    funnel: dict[str, int]
+    selected_count: int = Field(ge=0)
+    fasta_filename: str | None = None
+    fasta_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    entries: list[CohortEntry]
+
+    @field_validator("created_at")
+    @classmethod
+    def _ensure_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
+    @model_validator(mode="after")
+    def _check_selected_count(self) -> CohortManifest:
+        if len(self.entries) != self.selected_count:
+            raise ValueError(
+                f"selected_count ({self.selected_count}) does not match "
+                f"len(entries) ({len(self.entries)})."
+            )
+        return self

@@ -2,20 +2,20 @@
 
 **Project Name:** `canidfold`
 **Core Objective:** Deterministic structural biology gap auditor and ModelCIF preparation pipeline for the Canidae family (`taxonomy_id:9608`), producing open-licensed, provenance-pinned datasets ready for ModelArchive and 3D-Beacons deposition[cite: 7, 8].
-**Current Phase / Milestone:** Phase 4 ModelCIF packager live on `main` (`565544c`); `smoke_20261230` packaged into validated `.cif` + `modelcif_manifest.json` and verified in Mol* (`P49823` mean pLDDT `94.17` / pTM `0.900`; `P54835` mean pLDDT `85.26` / pTM `0.790`; see `docs/RUN_LOG.md`, `docs/JOURNAL.md`, and `ADR-001`–`ADR-005`). Release tags (`v0.2.0-pilot` / `v0.3.0-modelcif`) deferred pending review.
+**Current Phase / Milestone:** Phase 2 (`check-drift`, `select-cohort`, and 20-target `pilot_cohort_v1`) complete alongside Phase 4 ModelCIF packager (`565544c`, `920296f`); ready for Phase 3 WSL2 batch folding of `data/fasta/pilot_cohort_v1.fasta` under `ADR-005`. Release tags (`v0.2.0-pilot` / `v0.3.0-modelcif`) deferred pending review.
 **Workspace:** `canidfold` repo root (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
 
 ---
 
 ## 1. Active Context
 
-- **Current Focus:** Phase 4 `package-modelcif` CLI (`565544c`) is implemented, tested (`44/44 passed`), and verified end-to-end on `smoke_20261230` with `_atom_site.auth_comp_id` / `_atom_site.auth_atom_id` added for Mol* compatibility. ADR-004 is extended to ignore `data/modelcif/**/*.cif` while tracking `modelcif_manifest.json`, and `CITATION.cff` carries the verified author ORCID. Next focus is Phase 2 (`check-drift` + 15–25 target cohort curation) and Phase 3 reproducible batch execution.
-- **Working Branch / Scope:** `main` (`565544c`, following `44a1aaa` and `5b57d6a`). Core CLI scope covers CPU-only auditing, FASTA export, and offline ModelCIF packaging; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
+- **Current Focus:** Phase 2 `check-drift` and `select-cohort` CLIs are implemented and tested (`49/49 passed`); live Swiss-Prot Dog drift smoke check (`50/50` exact match, `0.00%` drift) and balanced 20-target pilot cohort curation (`data/fasta/pilot_cohort_v1.fasta`, 10 Dog + 10 Red Fox, `205–617 aa`) are complete. Next focus is Phase 3 batch execution via `scripts/fold_batch.sh` under `ADR-005`, followed by `closeout-fold-batch` and `package-modelcif`.
+- **Working Branch / Scope:** `main` (`920296f`, following `9632c8a` and `565544c`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, and offline ModelCIF packaging; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
 - **Active Hypotheses / Open Questions:**
   - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
   - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
   - Dingo (`UP000694391`, `2,945` entries) has `0` `local_rtx_3060` gaps — every non-quarantined missing entry lies above the AFDB cutoff wall (`2,607` `cloud_burst`, `335` `domain_split_required`, `3` `ambiguous_residues`).
-  - Silent sequence drift among Canidae entries that *do* have `database:alphafolddb` has not yet been sampled live (planned for Phase 2 `check-drift` subcommand).
+  - Silent sequence drift among Canidae *TrEMBL* (unreviewed) entries that carry `database:alphafolddb` has not yet been sampled live (the 50-entry Swiss-Prot Dog smoke check showed `0/50` drift; full TrEMBL drift scan can now run via `canidfold check-drift`).
 
 ---
 
@@ -44,18 +44,20 @@
 - [x] Created append-only engineering & scientific journal `docs/JOURNAL.md` (Entries `001–006`) with a reusable append template.
 - [x] Implemented Phase 4 ModelCIF packager (`src/canidfold/modelcif_packager.py`), strict Pydantic v2 ModelCIF models (`src/canidfold/models.py`), `package-modelcif` CLI (`src/canidfold/cli.py`), and 12 deterministic offline tests (`tests/test_modelcif.py`) — committed as `565544c`.
 - [x] Packaged live `smoke_20261230` targets (`P49823`, `P54835`) into validated `.cif` + `data/modelcif/smoke_20261230/modelcif_manifest.json` (`_atom_site.auth_comp_id` / `_atom_site.auth_atom_id` added for Mol*), verified both load cleanly in Mol* with `confidence: true`, and recorded SHA-256 checksums in `docs/RUN_LOG.md` and `docs/JOURNAL.md` (Entry `006`).
-- [x] Extended ADR-004 `.gitignore` rules to ignore `data/modelcif/**/*.cif` while tracking `modelcif_manifest.json`, and updated `CITATION.cff` with the author ORCID.
+- [x] Extended ADR-004 `.gitignore` rules to ignore `data/modelcif/**/*.cif` while tracking `modelcif_manifest.json`, and updated `CITATION.cff` with the author ORCID (committed as `920296f` after integrating ImgBot PR #1 `9632c8a`).
+- [x] Implemented Phase 2 `check-drift` and `select-cohort` CLIs (`src/canidfold/{uniprot,models,cohort,cli}.py`) with 5 deterministic offline tests (`tests/test_phase2.py`, `49/49` suite passing).
+- [x] Ran bounded live `check-drift` smoke check (`UP000805418`, `--reviewed-only --limit 50`, UniProt `2026_04`: `50/50` exact matches, `0.00%` drift) and curated balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205–617 aa`, `data/fasta/pilot_cohort_v1.fasta` + `data/manifests/pilot_cohort_v1.cohort.json`), logged in `docs/RUN_LOG.md` and `docs/JOURNAL.md` (Entry `007`).
 
 ### In Progress
-- Awaiting user review of `.gitignore`, `CITATION.cff`, `src/canidfold/modelcif_packager.py`, `data/modelcif/smoke_20261230/modelcif_manifest.json`, `docs/RUN_LOG.md`, `docs/JOURNAL.md`, and `docs/CHECKPOINT.md` before `git commit`/`push` (no `v0.2.0-pilot` or `v0.3.0-modelcif` tag yet).
+- Phase 2 implementation, live smoke check, `pilot_cohort_v1` artifacts, and doc sync (`docs/RUN_LOG.md`, `docs/JOURNAL.md`, `docs/CHECKPOINT.md`) approved for commit & push (no release tags yet).
 
 ### Next Up (Prioritized)
-1. **Phase 2 Cohort Selection & Drift Audit:** Implement `canidfold check-drift` against Canidae entries carrying `database:alphafolddb` and curate a 15–25 protein pilot cohort (`<= 850 aa`).
-2. **Phase 3 Pilot Cohort Batch Execution:** Run `scripts/fold_batch.sh` on the Phase 2 curated pilot cohort and automate metric/SHA-256 append to `docs/RUN_LOG.md`.
-3. **Phase 4 Packaging & Open Release:** Convert outputs to ModelCIF and prepare ModelArchive / Zenodo release artifacts.
+1. **Phase 3 Pilot Cohort Batch Execution:** Run `scripts/fold_batch.sh` on `data/fasta/pilot_cohort_v1.fasta` under `ADR-005`, then run `closeout-fold-batch` QA/renders.
+2. **Phase 4 Cohort ModelCIF Packaging:** Run `canidfold package-modelcif` against the completed `pilot_cohort_v1` run directory, `data/manifests/pilot_cohort_v1.cohort.json` / source manifests, and `data/fasta/pilot_cohort_v1.fasta`.
+3. **Expanded TrEMBL Drift Audit & Release:** Run `canidfold check-drift` across unreviewed Canidae entries with `database:alphafolddb` and prepare ModelArchive / Zenodo release tags.
 
 ### Blockers & Technical Debt
-- **Debt-03:** Live sequence-drift scanning against entries that *do* carry `database:alphafolddb` is not yet implemented (`canidfold check-drift`).
+- **Debt-04:** Expanded live `check-drift` scan over unreviewed TrEMBL Canidae entries (`database:alphafolddb`) has not yet been executed (Swiss-Prot 50-entry smoke check passed with `0.00%` drift).
 
 ---
 
@@ -100,7 +102,7 @@
   - `uv run pytest -v`
   - `uv run pytest --cov=canidfold --cov-report=term-missing`
 - **Coverage Metrics (as of 2026-12-30):**
-  - Unit Test Suite: **44/44 passed in `1.08s`** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — 32 tests in `tests/test_triage.py`, 12 offline tests in `tests/test_modelcif.py`).
+  - Unit Test Suite: **49/49 passed in `1.21s`** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — 32 tests in `tests/test_triage.py`, 12 offline tests in `tests/test_modelcif.py`, 5 offline tests in `tests/test_phase2.py`).
   - Phase 1 Baseline Statement Coverage (`v0.1.0`, pre-Phase 4): **85% total (`675` statements, `101` missed)**
     - `src/canidfold/__init__.py`: **80%** (`5` stmts, `1` miss)
     - `src/canidfold/afdb.py`: **73%** (`93` stmts, `25` miss)
@@ -111,6 +113,8 @@
 - **Critical Paths Verified:**
   - `tests/test_triage.py`: Length boundaries (`15`, `16`, `850`, `851`, `1000`, `1001`, `2700`, `2701`), ambiguous residues (`X`, `B`, `Z`, `J`), selenoprotein (`U`) precedence, `database:alphafolddb` invariant, `Link`-header pagination + retry, reviewed vs unreviewed parsing, malformed-record exceptions, AFDB exact match / drift / 404 / retry exhaustion across all 6 pinned accessions (`P49823`, `A0ABM4Y7F2`, `P49894`, `P01874`, `Q8WMS6`, `O97592`), CLI end-to-end (`audit`, `summarize`, `export-fasta`), and empty manifest handling[cite: 8].
   - `tests/test_modelcif.py`: Parquet/JSONL manifest and FASTA-only/run-dir-only packaging, sanitized header stems, relaxed preference vs `unrelaxed_only` flagging, missing rank-1 PDB / missing `*_scores_rank_001_*.json` / rank-2-only hard fails, ADR-001 closed-model rejection (`alphafold3`, `alphafold_server`), provenance/sequence/pLDDT mismatches, malformed FASTA headers, and negative `validate_modelcif` checks.
+  - `tests/test_phase2.py`: `database:alphafolddb` + `reviewed:true` query invariants, `check-drift` full and `--drift-only` workflows, cohort QA filters (`Uncharacterized`, `LOC*`, missing gene), re-triage (`<16 aa`), CRC64 and `(taxon_id, gene)` dedupe, `modelcif_manifest.json` exclusion, Dog × Red Fox length-bucket stratification, FASTA SHA-256 verification, and quarantine/conflict hard fails.
+  - Live Drift Smoke Check (`UP000805418`, `--reviewed-only --limit 50`, UniProt `2026_04`): `50/50` exact matches (`0.00%` drift), `0` 404s, `0` errors.
   - Live Parquet Integrity (`UP000805418`): `4,031 / 4,031` rows, `0` nulls in all required provenance columns.
   - Live ModelCIF Packaging (`smoke_20261230`): `P49823.cif` (`6,034` atoms, `520,681` bytes, `94.17` pLDDT / `0.900` pTM) and `P54835.cif` (`7,016` atoms, `606,597` bytes, `85.26` pLDDT / `0.790` pTM), both `validated: true`, zero QA flags, loaded cleanly in Mol* (`confidence: true`).
 - **Uncovered / Fragile Areas:**
@@ -131,7 +135,8 @@
 - **2026-12-30 — Phase 0 Complete:** Verified UniProtKB `database:alphafolddb` filtering, identified `40,608` Canidae entries lacking AFDB links, and cataloged real edge cases (`P49823`, `A0ABM4Y7F2`, `P49894`, `P01874`, `Q8WMS6`, `O97592`)[cite: 7, 8].
 - **2026-12-30 — Phase 1 Complete (`v0.1.0` Ready):** Built and verified `canidfold` CLI (`32/32` tests passing, `85%` coverage, `100%` on `triage.py`), completed full `UP000805418` Dog (`4,031` entries) and `UP000694391` Dingo (`2,945` entries) audits plus bounded `UP001652641` Red Fox sample (`200` entries), exported 2-target Swiss-Prot pilot FASTA (`P49823`, `P54835`), and finalized open-science repo hygiene files.
 - **2026-12-30 — Phase 3 Smoke Test (`smoke_20261230`) & GPU Memory Policy Validated:** Completed LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`, `alphafold2_ptm`) runs in WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 OC 12GB for both Swiss-Prot pilot targets — `P49823` (mean pLDDT `94.17`, pTM `0.900`, `68x` Model 2 speedup via pinned VRAM, `4m26s` total wall time) and `P54835` (mean pLDDT `85.26`, pTM `0.790`) — with SHA-256 checksums in `docs/RUN_LOG.md`, Mol* hero figures in `docs/assets/` / `README.md`, hardware spec in `docs/HARDWARE.md`, and `ADR-005` in `docs/DECISIONS.md`.
-- **2026-12-30 — Phase 4 ModelCIF Packager (`565544c`) & `smoke_20261230` Packaging:** Added `src/canidfold/modelcif_packager.py`, strict Pydantic v2 ModelCIF models, `package-modelcif` CLI, and 12 offline tests (`44/44` suite passing). Packaged `P49823` and `P54835` into validated `.cif` files + `data/modelcif/smoke_20261230/modelcif_manifest.json` (`CC-BY-4.0`, UniProt `2026_04`, zero QA flags), verified both in Mol* with `confidence: true`, extended ADR-004 to ignore `data/modelcif/**/*.cif`, and added author ORCID to `CITATION.cff`.
+- **2026-12-30 — Phase 4 ModelCIF Packager (`565544c`) & `smoke_20261230` Packaging:** Added `src/canidfold/modelcif_packager.py`, strict Pydantic v2 ModelCIF models, `package-modelcif` CLI, and 12 offline tests (`44/44` suite passing). Packaged `P49823` and `P54835` into validated `.cif` files + `data/modelcif/smoke_20261230/modelcif_manifest.json` (`CC-BY-4.0`, UniProt `2026_04`, zero QA flags), verified both in Mol* with `confidence: true`, extended ADR-004 to ignore `data/modelcif/**/*.cif`, and added author ORCID to `CITATION.cff` (`920296f`).
+- **2026-12-30 — Phase 2 `check-drift`, `select-cohort` & `pilot_cohort_v1` Curated:** Implemented `check-drift` and `select-cohort` CLIs plus 5 offline tests (`49/49` suite passing). Verified `0/50` drift (`0.00%`) on Domestic Dog Swiss-Prot (`UP000805418`, UniProt `2026_04`) and curated balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205–617 aa`, excluding `smoke_20261230`) into `data/fasta/pilot_cohort_v1.fasta` and `data/manifests/pilot_cohort_v1.cohort.json`.
 
 ---
 

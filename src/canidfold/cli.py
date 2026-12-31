@@ -19,8 +19,19 @@ from rich.console import Console
 from rich.table import Table
 
 from canidfold.afdb import DEFAULT_MAX_CONCURRENCY, check_afdb_batch
+from canidfold.cohort import (
+    CohortSelectionError,
+    load_excluded_from_modelcif,
+    select_pilot_cohort,
+)
 from canidfold.modelcif_packager import ModelCifPackagingError, package_run_to_modelcif
-from canidfold.models import AuditRunMetadata, CanidProteinAudit, ComputeTier
+from canidfold.models import (
+    AuditRunMetadata,
+    CanidProteinAudit,
+    CohortSelectionCriteria,
+    ComputeTier,
+    GapReason,
+)
 from canidfold.triage import build_protein_audit
 from canidfold.uniprot import fetch_uniprot_entries
 
@@ -278,6 +289,8 @@ async def _run_audit_pipeline(
     max_len: int | None,
     limit: int | None,
     only_missing_afdb_xref: bool,
+    only_with_afdb_xref: bool = False,
+    reviewed_only: bool = False,
     exclude_fragments: bool,
     concurrency: int,
 ) -> tuple[list[CanidProteinAudit], AuditRunMetadata]:
@@ -289,6 +302,8 @@ async def _run_audit_pipeline(
         max_len=max_len,
         limit=limit,
         only_missing_afdb_xref=only_missing_afdb_xref,
+        only_with_afdb_xref=only_with_afdb_xref,
+        reviewed_only=reviewed_only,
         exclude_fragments=exclude_fragments,
     )
     afdb_results = await check_afdb_batch(
@@ -567,3 +582,279 @@ def package_modelcif(
         f"[green]Packaged {mcif_manifest.target_count} ModelCIF file(s) to[/green] {out_dir}"
     )
     console.print(f"[green]Wrote manifest:[/green] {manifest_out}")
+
+
+@app.command("check-drift")
+def check_drift(
+    taxon: Annotated[int, typer.Option("--taxon", min=1, help="NCBI taxonomy ID.")] = 9608,
+    proteome: Annotated[
+        str | None,
+        typer.Option("--proteome", help="Optional UniProt proteome ID filter (e.g. UP000805418)."),
+    ] = None,
+    min_len: Annotated[
+        int | None,
+        typer.Option("--min-len", min=1, help="Minimum sequence length filter."),
+    ] = None,
+    max_len: Annotated[
+        int | None,
+        typer.Option("--max-len", min=1, help="Maximum sequence length filter."),
+    ] = None,
+    limit: Annotated[
+        int | None,
+        typer.Option("--limit", min=1, help="Optional maximum number of entries to check."),
+    ] = None,
+    reviewed_only: Annotated[
+        bool,
+        typer.Option("--reviewed-only", help="Restrict query to Swiss-Prot reviewed entries."),
+    ] = False,
+    exclude_fragments: Annotated[
+        bool,
+        typer.Option(
+            "--exclude-fragments",
+            help="Filter out fragment entries in UniProtKB query via (fragment:false).",
+        ),
+    ] = False,
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Output directory for atomic drift manifest files."),
+    ] = Path("data/manifests"),
+    drift_only: Annotated[
+        bool,
+        typer.Option(
+            "--drift-only",
+            help="Write only drifted or non-matching entries to the output manifest.",
+        ),
+    ] = False,
+    concurrency: Annotated[
+        int,
+        typer.Option("--concurrency", min=1, help="Maximum concurrent AFDB v6 requests."),
+    ] = DEFAULT_MAX_CONCURRENCY,
+) -> None:
+    """Scan entries WITH ``database:alphafolddb`` for silent AFDB v6 sequence drift."""
+    if min_len is not None and max_len is not None and min_len > max_len:
+        err_console.print(f"[red]Error:[/red] --min-len ({min_len}) exceeds --max-len ({max_len}).")
+        raise typer.Exit(code=1)
+
+    records, metadata = asyncio.run(
+        _run_audit_pipeline(
+            taxon_id=taxon,
+            proteome_id=proteome,
+            min_len=min_len,
+            max_len=max_len,
+            limit=limit,
+            only_missing_afdb_xref=False,
+            only_with_afdb_xref=True,
+            reviewed_only=reviewed_only,
+            exclude_fragments=exclude_fragments,
+            concurrency=concurrency,
+        )
+    )
+
+    checked = len(records)
+    already_modeled = sum(1 for r in records if r.gap_reason == GapReason.ALREADY_MODELED)
+    drifted_recs = [r for r in records if r.gap_reason == GapReason.SEQUENCE_DRIFT_STALE_AFDB]
+    missing_xref = sum(1 for r in records if r.afdb_http_status == 404)
+    afdb_errors = sum(1 for r in records if r.gap_reason == GapReason.AFDB_API_ERROR)
+    drift_rate_pct = (len(drifted_recs) / checked * 100.0) if checked > 0 else 0.0
+
+    to_write = (
+        [r for r in records if r.gap_reason != GapReason.ALREADY_MODELED]
+        if drift_only
+        else records
+    )
+    export_meta = metadata.model_copy(update={"exported_count": len(to_write)})
+
+    ts = metadata.audited_at.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+    scope = f"taxon{taxon}"
+    if proteome:
+        scope = f"{scope}_{proteome}"
+    stem = f"canidfold_drift_{scope}_{ts}"
+    jsonl_path, parquet_path, meta_path = write_manifest(to_write, export_meta, out_dir, stem)
+
+    console.print(f"[green]Wrote JSONL:[/green] {jsonl_path}")
+    console.print(f"[green]Wrote Parquet:[/green] {parquet_path}")
+    console.print(f"[green]Wrote Metadata:[/green] {meta_path}")
+
+    stats = Table(title="AFDB v6 Sequence-Drift Summary")
+    stats.add_column("Metric", style="cyan")
+    stats.add_column("Value", justify="right")
+    stats.add_row("uniprot_release", metadata.uniprot_release or "n/a")
+    stats.add_row("checked", str(checked))
+    stats.add_row("already_modeled (exact match)", str(already_modeled))
+    stats.add_row("drifted (sequence_drift_stale_afdb)", str(len(drifted_recs)))
+    stats.add_row("missing_despite_xref (HTTP 404)", str(missing_xref))
+    stats.add_row("afdb_errors", str(afdb_errors))
+    stats.add_row("drift_rate_pct", f"{drift_rate_pct:.2f}%")
+    stats.add_row("exported_count", str(len(to_write)))
+    console.print(stats)
+
+    if drifted_recs:
+        drift_table = Table(title="Drifted Entries (Stale AFDB v6 Sequence)")
+        drift_table.add_column("Accession", style="cyan", no_wrap=True)
+        drift_table.add_column("Gene")
+        drift_table.add_column("UniProt Len", justify="right")
+        drift_table.add_column("AFDB Len", justify="right")
+        drift_table.add_column("AFDB Ver", justify="right")
+        drift_table.add_column("Compute Tier")
+        drift_table.add_column("Last Seq Update")
+        for rec in drifted_recs:
+            drift_table.add_row(
+                rec.accession,
+                rec.gene_name or "—",
+                str(rec.sequence_length),
+                str(rec.afdb_sequence_length) if rec.afdb_sequence_length is not None else "n/a",
+                str(rec.afdb_latest_version) if rec.afdb_latest_version is not None else "n/a",
+                rec.compute_tier.value,
+                rec.last_sequence_update_date.isoformat(),
+            )
+        console.print(drift_table)
+
+
+@app.command("select-cohort")
+def select_cohort(
+    manifest: Annotated[
+        list[Path],
+        typer.Option(
+            "--manifest",
+            help="Input .parquet or .jsonl audit manifest (repeatable).",
+        ),
+    ],
+    count: Annotated[
+        int,
+        typer.Option("--count", min=1, help="Target number of pilot cohort entries."),
+    ] = 20,
+    tier: Annotated[
+        ComputeTier,
+        typer.Option("--tier", help="Target ComputeTier to curate."),
+    ] = ComputeTier.LOCAL_RTX_3060,
+    min_len: Annotated[
+        int,
+        typer.Option("--min-len", min=16, help="Minimum sequence length."),
+    ] = 200,
+    max_len: Annotated[
+        int,
+        typer.Option("--max-len", min=16, help="Maximum sequence length."),
+    ] = 850,
+    exclude: Annotated[
+        str | None,
+        typer.Option("--exclude", help="Comma-separated accessions to exclude."),
+    ] = None,
+    exclude_modelcif: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--exclude-modelcif",
+            help="Exclude targets present in a modelcif_manifest.json (repeatable).",
+        ),
+    ] = None,
+    dedupe_genes: Annotated[
+        bool,
+        typer.Option("--dedupe-genes/--no-dedupe-genes", help="Deduplicate by (taxon_id, gene)."),
+    ] = True,
+    require_gene: Annotated[
+        bool,
+        typer.Option("--require-gene/--no-require-gene", help="Require a non-empty gene symbol."),
+    ] = True,
+    exclude_uncharacterized: Annotated[
+        bool,
+        typer.Option(
+            "--exclude-uncharacterized/--include-uncharacterized",
+            help="Exclude uncharacterized/hypothetical/unnamed protein descriptions.",
+        ),
+    ] = True,
+    exclude_loc: Annotated[
+        bool,
+        typer.Option(
+            "--exclude-loc/--include-loc",
+            help="Exclude placeholder LOC<digits> gene symbols.",
+        ),
+    ] = True,
+    balance_species: Annotated[
+        bool,
+        typer.Option(
+            "--balance-species/--no-balance-species",
+            help="Round-robin balance selected targets across taxon IDs.",
+        ),
+    ] = True,
+    stratify_length: Annotated[
+        bool,
+        typer.Option(
+            "--stratify-length/--no-stratify-length",
+            help="Round-robin stratify selected targets across length buckets.",
+        ),
+    ] = True,
+    out_fasta: Annotated[
+        Path | None,
+        typer.Option("--out-fasta", help="Optional output FASTA path (atomic write)."),
+    ] = None,
+    out_cohort: Annotated[
+        Path | None,
+        typer.Option("--out-cohort", help="Optional output cohort JSON manifest path."),
+    ] = None,
+) -> None:
+    """Deterministically curate a balanced, deduplicated pilot folding cohort."""
+    try:
+        excluded_list: list[str] = []
+        if exclude:
+            excluded_list.extend(item.strip() for item in exclude.split(",") if item.strip())
+        if exclude_modelcif:
+            excluded_list.extend(load_excluded_from_modelcif(exclude_modelcif))
+
+        criteria = CohortSelectionCriteria(
+            target_count=count,
+            tier=tier,
+            min_len=min_len,
+            max_len=max_len,
+            dedupe_genes=dedupe_genes,
+            require_gene_name=require_gene,
+            exclude_uncharacterized=exclude_uncharacterized,
+            exclude_loc_genes=exclude_loc,
+            balance_by_organism=balance_species,
+            stratify_by_length=stratify_length,
+            excluded_accessions=sorted(set(excluded_list)),
+        )
+        cohort_manifest, _ = select_pilot_cohort(
+            manifest_paths=manifest,
+            criteria=criteria,
+            out_fasta=out_fasta,
+            out_cohort=out_cohort,
+        )
+    except (FileNotFoundError, CohortSelectionError, ValueError, ValidationError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    funnel_table = Table(title="Cohort Selection Funnel")
+    funnel_table.add_column("Stage", style="cyan")
+    funnel_table.add_column("Count", justify="right", style="magenta")
+    for stage, stage_count in cohort_manifest.funnel.items():
+        funnel_table.add_row(stage, str(stage_count))
+    console.print(funnel_table)
+
+    cohort_table = Table(title=f"Selected Pilot Cohort ({cohort_manifest.selected_count} entries)")
+    cohort_table.add_column("Accession", style="cyan", no_wrap=True)
+    cohort_table.add_column("Gene")
+    cohort_table.add_column("Len", justify="right")
+    cohort_table.add_column("Bucket")
+    cohort_table.add_column("Taxon", justify="right")
+    cohort_table.add_column("Reviewed")
+    cohort_table.add_column("Gap Reason")
+    cohort_table.add_column("Protein Name")
+    for entry in cohort_manifest.entries:
+        cohort_table.add_row(
+            entry.accession,
+            entry.gene_name or "—",
+            str(entry.sequence_length),
+            entry.length_bucket,
+            str(entry.taxon_id),
+            "yes" if entry.reviewed else "no",
+            entry.gap_reason.value,
+            (entry.protein_name or "")[:48],
+        )
+    console.print(cohort_table)
+
+    if out_fasta is not None:
+        console.print(
+            f"[green]Wrote FASTA:[/green] {out_fasta} "
+            f"(SHA-256: {cohort_manifest.fasta_sha256})"
+        )
+    if out_cohort is not None:
+        console.print(f"[green]Wrote cohort manifest:[/green] {out_cohort}")
