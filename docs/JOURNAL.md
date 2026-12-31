@@ -111,3 +111,11 @@ Copy the template below to the bottom of this file, increment the three-digit en
   - **Hugging Face:** `Sothiss/canidfold` (exact-case namespace, commit `e37648b0ab074da48e84d041b245b134efd6ac19`, `43` verified remote files).
 - **Evidence & Artifacts:** [RUN_LOG.md](RUN_LOG.md), [`../CITATION.cff`](../CITATION.cff) (DOI + concept DOI), [`.zenodo.json`](../.zenodo.json) (exact-case HF URL), [`../README.md`](../README.md) (DOI, HF, and Kaggle badges).
 - **Decisions / Next:** Only ModelArchive web deposition (`dist/modelarchive-bundle`, `22` `.cif` structures, `SHA256SUMS.txt` verified) remains from Phase 4, alongside expanded TrEMBL drift auditing (`canidfold check-drift`) and `pilot_cohort_v2`.
+
+---
+
+## Entry 011 — 2026-12-31: Official `mmcif_ma.dic` Zero-Error Compliance, Mirror Refresh & ModelArchive Pilot `10.5452/ma-zsjq7`
+- **Phase / Scope:** Phase 4 — ModelCIF schema compliance & ModelArchive pilot deposition (`8230a23`)
+- **Summary:** Official `ihm.dictionary` validation against `mmcif_ma.dic` surfaced 4 dictionary-strictness items (`_ma_software_parameter.parameter_id`, `_atom_type.symbol`, unquoted `?`/`.` tokens, and non-dictionary items removed + `is_primary=YES`). Fixed `src/canidfold/modelcif_packager.py`, re-packaged all `22/22` structures with zero errors in both `python-modelcif` and official `mmcif_ma.dic` (`54/54` tests passing), and refreshed Kaggle and Hugging Face (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`). Uploaded `P49823.cif` to ModelArchive as pilot **`10.5452/ma-zsjq7`** (`1 peptide, 1 chain, 6034 atoms, 0 HETATMs`; zero errors/warnings; auto-populated `Project Name`, `Citations`, and `Materials & Modelling Protocol`). Attached `p49823_plddt.png` to `Project Overview`; all `8/8` tabs green/checked.
+- **Evidence & Artifacts:** Commit `8230a23`; [MODELARCHIVE_SUBMISSION.md](MODELARCHIVE_SUBMISSION.md); [RUN_LOG.md](RUN_LOG.md); `dist/canidfold_modelarchive_v0.2.0.zip` (`2,767,830` bytes, SHA-256: `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3`); ModelArchive pilot `https://modelarchive.org/doi/10.5452/ma-zsjq7`.
+- **Decisions / Next:** Coordinate batch deposition of the remaining 21 models (`P54835` + `pilot_cohort_v1`) via `help-modelarchive@unibas.ch` referencing `10.5452/ma-zsjq7`, then proceed to expanded TrEMBL drift audit (`canidfold check-drift`) or `pilot_cohort_v2`.

@@ -203,3 +203,21 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 | **Kaggle** | https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures | `41` files (`25,176,174` B staged / `16,146,543` B compressed), `bundle_manifest.json` SHA-256 `da7763343532a87536db9801ca27b17f87e241c02fe0a922afbe3ef863425de2` |
 | **Hugging Face** | https://huggingface.co/datasets/Sothiss/canidfold | Commit `e37648b0ab074da48e84d041b245b134efd6ac19`, `43` remote files (`25,177,993` B staged), `bundle_manifest.json` SHA-256 `80debc7a7cf54afcd1b0fc478092cc051e176b313299fbd240695da8ce4dafdd` |
 | **ModelArchive** | *pending web deposition* | Staged locally (`26` files, `22` `.cif`, `11,852,872` B), `SHA256SUMS.txt` SHA-256 `ad21b24c2b3f08830695da1ad8e441357ec00391450e77500465886d09028f02` |
+
+---
+
+## 2026-12-31 — ModelCIF `mmcif_ma.dic` Strict Compliance, Mirror Refresh & ModelArchive Pilot (`10.5452/ma-zsjq7`)
+
+- **Fix Commit:** `8230a23` (`fix(modelcif): achieve zero-error official mmcif_ma.dic compliance and add ModelArchive guide`)
+- **Official Validation:** All **`22/22`** `.cif` files (`smoke_20261230` [2] + `pilot_cohort_v1` [20]) passed both `python-modelcif` (`modelcif.reader.read`) and official `mmcif_ma.dic` (`ihm.dictionary.validate`) with **zero errors**.
+- **Mirror Refreshes:**
+  - **Kaggle:** Updated `aliceseverigoncalves/canidfold-canidae-structures` (`41` files, `24,628,916` B staged, `.parquet` preserved with `-t`).
+  - **Hugging Face:** Updated `Sothiss/canidfold` (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`, `41` files, `24,630,735` B staged).
+- **ModelArchive Pilot Entry:** [`10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) (`P49823` / `ODPA_CANLF` / `PDHA1`, `388 aa`, `6,034` atoms, chain `A`, `de novo`, mean pLDDT `94.17`, pTM `0.900`; server validator passed with `0` errors / `0` warnings; all `8/8` tabs green/checked).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/modelcif/smoke_20261230/modelcif_manifest.json` | 4,160 | `9328f6cca1fb80f0195660dd3d7c42e97d8123076f5be023a15ab02d10a55468` |
+| `data/modelcif/pilot_cohort_v1/modelcif_manifest.json` | 38,127 | `402121f3241bb75014ad8e33097289beb1a59f08a1af7fd06a06d70474cb4dcd` |
+| `dist/modelarchive-bundle/SHA256SUMS.txt` | 2,649 | `6f0076dbdd0fc4eabcbaa4c376639639d8835ebc5803998be7fd04e059261ad7` |
+| `dist/canidfold_modelarchive_v0.2.0.zip` | 2,767,830 | `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3` |

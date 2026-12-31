@@ -2,15 +2,15 @@
 
 **Project Name:** `canidfold`
 **Core Objective:** Deterministic structural biology gap auditor and ModelCIF preparation pipeline for the Canidae family (`taxonomy_id:9608`), producing open-licensed, provenance-pinned datasets ready for ModelArchive and 3D-Beacons deposition[cite: 7, 8].
-**Current Phase / Milestone:** `v0.2.0` (`0804054`) published live on GitHub, **Zenodo** (`10.5281/zenodo.25821298`, concept `10.5281/zenodo.25821297`), **Kaggle** (`aliceseverigoncalves/canidfold-canidae-structures`), and **Hugging Face** (`Sothiss/canidfold`) with `22` validated `CC-BY-4.0` ModelCIF structures (`smoke_20261230` + `pilot_cohort_v1`). ModelArchive web deposition remaining.
+**Current Phase / Milestone:** `v0.2.0` live on GitHub, **Zenodo** (`10.5281/zenodo.25821298`, concept `10.5281/zenodo.25821297`), **Kaggle** (`aliceseverigoncalves/canidfold-canidae-structures`), and **Hugging Face** (`Sothiss/canidfold`, refreshed to `mmcif_ma.dic`-strict `.cif`). ModelArchive pilot **`10.5452/ma-zsjq7`** (`P49823`) passed live server validation with zero errors/warnings (`8/8` tabs green); remaining 21-model batch queued.
 **Workspace:** `canidfold` repo root (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
 
 ---
 
 ## 1. Active Context
 
-- **Current Focus:** `v0.2.0` is live and citable (`10.5281/zenodo.25821298`), with Kaggle and Hugging Face datasets uploaded and verified; `CITATION.cff`, `.zenodo.json`, `README.md` badges, and docs synced with live identifiers.
-- **Working Branch / Scope:** `main` (`0804054` / tag `v0.2.0`, following `fd77bc1`, `fecab7c`, `07ea516`, `920296f`, `565544c`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, offline ModelCIF packaging, and Kaggle/HF bundle export; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
+- **Current Focus:** All `22/22` ModelCIF structures pass official `python-modelcif` + `mmcif_ma.dic` with zero errors (`8230a23`), Kaggle/HF mirrors refreshed, and ModelArchive pilot `10.5452/ma-zsjq7` (`P49823`) validated cleanly (`8/8` tabs green). Batch coordination email updated for the remaining 21 models in `docs/MODELARCHIVE_SUBMISSION.md`.
+- **Working Branch / Scope:** `main` (`8230a23`, following `8e00722`, `0804054` / tag `v0.2.0`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, offline ModelCIF packaging, and Kaggle/HF bundle export; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
 - **Active Hypotheses / Open Questions:**
   - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
   - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
@@ -52,13 +52,14 @@
 - [x] Added `export-kaggle` / `export-hf` CLIs and Colab exploration notebook (`fecab7c`).
 - [x] Bumped version to `0.2.0`, added `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md`, committed & tagged annotated `v0.2.0` (`0804054`), and staged verified Kaggle, Hugging Face, and ModelArchive bundles under `dist/`.
 - [x] Published `v0.2.0` live on **Zenodo** (version DOI `10.5281/zenodo.25821298`, concept DOI `10.5281/zenodo.25821297`), **Kaggle** (`aliceseverigoncalves/canidfold-canidae-structures`, `16.1 MB` compressed), and **Hugging Face** (`Sothiss/canidfold`, `commit e37648b0ab074da48e84d041b245b134efd6ac19`, `43` files).
-- [x] Synced live Zenodo DOI and Kaggle/HF links into `CITATION.cff`, `.zenodo.json`, `README.md` badges, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (Entry `010`).
+- [x] Synced live Zenodo DOI and Kaggle/HF links into `CITATION.cff`, `.zenodo.json`, `README.md` badges, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (Entry `010`, commit `8e00722`).
+- [x] Fixed 4 official `mmcif_ma.dic` strictness items in `src/canidfold/modelcif_packager.py` (`8230a23`), verified `22/22` zero-error validation via `python-modelcif` + `mmcif_ma.dic`, refreshed Kaggle + Hugging Face (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`), and validated ModelArchive pilot `10.5452/ma-zsjq7` (`P49823`, `8/8` tabs green, zero errors/warnings).
 
 ### In Progress
-- Awaiting user review of DOI/badge/doc sync before committing & pushing to `main`.
+- Awaiting user review of `10.5452/ma-zsjq7` doc sync and updated 21-model batch email in `docs/MODELARCHIVE_SUBMISSION.md` before committing & pushing to `main`.
 
 ### Next Up (Prioritized)
-1. **ModelArchive Deposition:** Submit `dist/modelarchive-bundle/structures/` + `modelarchive_deposition_table.csv` (`22` validated `CC-BY-4.0` ModelCIF structures, `SHA256SUMS.txt` verified).
+1. **ModelArchive Batch (21 remaining models):** Send email template from `docs/MODELARCHIVE_SUBMISSION.md` to `help-modelarchive@unibas.ch` referencing `10.5452/ma-zsjq7` and `dist/canidfold_modelarchive_v0.2.0.zip`.
 2. **Expanded TrEMBL Drift Audit:** Run `canidfold check-drift` across unreviewed Canidae entries with `database:alphafolddb`.
 3. **Next Cohort Batch:** Curate and fold `pilot_cohort_v2` (e.g., expanding Red Fox / Dog coverage or `851–1000 aa` caution tier).
 
@@ -146,7 +147,8 @@
 - **2026-12-30 — Phase 2 `check-drift`, `select-cohort` & `pilot_cohort_v1` Curated:** Implemented `check-drift` and `select-cohort` CLIs plus 5 offline tests (`49/49` suite passing). Verified `0/50` drift (`0.00%`) on Domestic Dog Swiss-Prot (`UP000805418`, UniProt `2026_04`) and curated balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205–617 aa`, excluding `smoke_20261230`) into `data/fasta/pilot_cohort_v1.fasta` and `data/manifests/pilot_cohort_v1.cohort.json` (`07ea516`).
 - **2026-12-31 — `pilot_cohort_v1` Folded (20/20), `kalign` Stdin Fix & ModelCIF Packaged:** Completed all `20/20` AMBER-relaxed rank-1 structures in `1h49m14s` (`mean-of-means pLDDT 81.94`, `mean pTM 0.748`, top model `WDR1` `97.03` / `0.930`), fixed `kalign 2.04` non-interactive stdin EOF hang via `</dev/null` in `scripts/fold_batch.sh`, packaged `20` validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`), and spot-checked `WDR1` + `TOMT` in Mol* (`fd77bc1`).
 - **2026-12-31 — `v0.2.0` Release Prep & External Bundles Staged:** Bumped version to `0.2.0`, added `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md`, refreshed `README.md`, tagged `v0.2.0` (`0804054`), and staged verified Kaggle, Hugging Face, and ModelArchive bundles under `dist/`.
-- **2026-12-31 — `v0.2.0` Live on Zenodo, Kaggle & Hugging Face:** Minted Zenodo version DOI `10.5281/zenodo.25821298` (concept `10.5281/zenodo.25821297`), published Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`) and Hugging Face (`Sothiss/canidfold`, `43` files), and synced DOI/badges across `CITATION.cff`, `.zenodo.json`, `README.md`, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (Entry `010`).
+- **2026-12-31 — `v0.2.0` Live on Zenodo, Kaggle & Hugging Face:** Minted Zenodo version DOI `10.5281/zenodo.25821298` (concept `10.5281/zenodo.25821297`), published Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`) and Hugging Face (`Sothiss/canidfold`, `43` files), and synced DOI/badges across `CITATION.cff`, `.zenodo.json`, `README.md`, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (`8e00722`).
+- **2026-12-31 — `mmcif_ma.dic` Zero-Error Compliance & ModelArchive Pilot `10.5452/ma-zsjq7`:** Fixed 4 official dictionary items (`8230a23`), verified `22/22` zero-error `python-modelcif` + `mmcif_ma.dic` compliance, refreshed Kaggle + Hugging Face (`fa9f1fe0`), validated pilot `10.5452/ma-zsjq7` (`P49823`, `8/8` tabs green) on ModelArchive, and updated `docs/MODELARCHIVE_SUBMISSION.md` for the remaining 21 models.
 
 ---
 

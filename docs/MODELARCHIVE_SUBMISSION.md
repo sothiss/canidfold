@@ -13,19 +13,26 @@ All **22** Canidae ModelCIF structures (`smoke_20261230` [2] + `pilot_cohort_v1`
 | `data/modelcif/smoke_20261230/modelcif_manifest.json` | 4,160 | `9328f6cca1fb80f0195660dd3d7c42e97d8123076f5be023a15ab02d10a55468` |
 | `data/modelcif/pilot_cohort_v1/modelcif_manifest.json` | 38,127 | `402121f3241bb75014ad8e33097289beb1a59f08a1af7fd06a06d70474cb4dcd` |
 
-## Option A — Batch Model Set Coordination Email (Recommended)
+## Pilot Deposition (`10.5452/ma-zsjq7`)
+
+- **Entry / DOI:** [`10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) (`P49823` / `ODPA_CANLF` / `PDHA1`, 388 aa, 6,034 atoms, chain `A`, `de novo`, mean pLDDT `94.17`, pTM `0.900`)
+- **Server-side validation:** Passed ModelArchive's automated ModelCIF validator with **zero errors and zero warnings** (`1 peptide, 1 chain, 6034 atoms, 0 HETATMs`).
+- **Draft state:** All 8/8 section tabs green/checked (`Release immediately`, `Abstract*` + `p49823_plddt.png` overview image).
+
+## Option A — Batch Model Set Coordination Email (Remaining 21 Models)
 
 ModelArchive recommends emailing **`help-modelarchive@unibas.ch`** in advance for batch ModelCIF sets so the curation team can assign a unified accession prefix (for example `ma-canid-...`):
 
 > **To:** `help-modelarchive@unibas.ch`  
-> **Subject:** Batch ModelCIF deposition request — `canidfold v0.2.0` (22 Canidae open-weight models, CC BY 4.0)  
+> **Subject:** Batch ModelCIF deposition request — `canidfold v0.2.0` (remaining 21 Canidae open-weight models, pilot `10.5452/ma-zsjq7`)  
 >
 > Hello ModelArchive Team,
 >
-> I would like to coordinate a batch ModelCIF deposition for **`canidfold v0.2.0`**, an open-science structural dataset covering UniProtKB Canidae (`NCBI taxonomy_id:9608`) gaps missing from AlphaFold DB v6:
+> I have prepared and validated a pilot entry (`10.5452/ma-zsjq7`, UniProtKB `P49823` / `PDHA1`, 388 aa, zero validator errors/warnings) and would like to coordinate a batch ModelCIF deposition for the remaining **21** models in **`canidfold v0.2.0`**, an open-science structural dataset covering UniProtKB Canidae (`NCBI taxonomy_id:9608`) gaps missing from AlphaFold DB v6:
 >
-> - **Model count:** 22 single-chain AMBER-relaxed models (`smoke_20261230`: 2 Swiss-Prot reviewed *Canis lupus familiaris* targets; `pilot_cohort_v1`: 10 *Canis lupus familiaris* + 10 *Vulpes vulpes*, 205–617 aa).
-> - **Format & validation:** ModelCIF (`.cif`), passing `python-modelcif` (`modelcif.reader.read`) and official `mmcif_ma.dic` validation (`ihm.dictionary.validate`) with zero errors.
+> - **Remaining models (21):** `P54835` (`smoke_20261230`, Swiss-Prot reviewed *Canis lupus familiaris*, 450 aa) plus all 20 targets from `pilot_cohort_v1` (10 *Canis lupus familiaris* + 10 *Vulpes vulpes*, 205–617 aa).
+> - **Pilot reference:** `https://modelarchive.org/doi/10.5452/ma-zsjq7` (`P49823`, already validated via ModelArchive's web portal).
+> - **Format & validation:** ModelCIF (`.cif`), passing `python-modelcif` (`modelcif.reader.read`) and official `mmcif_ma.dic` validation (`ihm.dictionary.validate`) with zero errors across all 22/22 files.
 > - **Open-weight engine & provenance:** LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`), `alphafold2_ptm`, `5` models, `3` recycles, `--templates`, `--max-msa 256:512`, GPU AMBER relaxation on rank-1 (`_ma_target_ref_db_details` includes UniProt `2026_04` accession, taxon ID, gene name, `seq_db_sequence_version_date`, and CRC64 checksum). No AlphaFold Server / AlphaFold 3 outputs are included.
 > - **Data license:** CC BY 4.0 (`DATA_LICENSE`).
 > - **Author / ORCID:** Alice Severi Gonçalves (`https://orcid.org/0009-0003-0048-8982`).
@@ -34,9 +41,9 @@ ModelArchive recommends emailing **`help-modelarchive@unibas.ch`** in advance fo
 >   - GitHub repository: `https://github.com/sothiss/canidfold`
 >   - Hugging Face dataset: `https://huggingface.co/datasets/Sothiss/canidfold`
 >   - Kaggle dataset: `https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures`
-> - **Deposition archive:** `canidfold_modelarchive_v0.2.0.zip` (`2,767,830` bytes, SHA-256 `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3`), containing all 22 `.cif` files, `modelarchive_deposition_table.csv`, `DATA_LICENSE`, `CITATION.cff`, and `SHA256SUMS.txt`.
+> - **Deposition archive (all 22 files + metadata):** `canidfold_modelarchive_v0.2.0.zip` (`2,767,830` bytes, SHA-256 `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3`), containing all 22 `.cif` files, `modelarchive_deposition_table.csv`, `DATA_LICENSE`, `CITATION.cff`, and `SHA256SUMS.txt`.
 >
-> Could you please advise on the preferred transfer method and accession prefix for registering this set?
+> Could you please advise on the preferred transfer method and accession prefix for registering the remaining 21 models?
 >
 > Best regards,  
 > Alice Severi Gonçalves

@@ -49,7 +49,7 @@ Both Swiss-Prot reviewed `local_rtx_3060` pilot targets were folded locally on a
 | **`P49823` (`PDHA1`, 388 aa)** — `P49823\|9615\|2\|F2DEC6B9D5370AC3` | **`P54835` (`TUFM`, 450 aa)** — `P54835\|9615\|2\|75A26E015DF22181` |
 | :---: | :---: |
 | ![P49823 pLDDT](docs/assets/p49823_plddt.png) | ![P54835 pLDDT](docs/assets/p54835_plddt.png) |
-| Rank 1 (`model_2`, AMBER-relaxed) · mean pLDDT **`94.17`** · pTM **`0.900`**<br>`>=90`: `92.5%` · `>=70`: `92.8%` · `<50`: `6.7%` | Rank 1 (`model_3`, AMBER-relaxed) · mean pLDDT **`85.26`** · pTM **`0.790`**<br>`>=90`: `63.6%` · `>=70`: `89.6%` · `<50`: `9.8%` |
+| Rank 1 (`model_2`, AMBER-relaxed) · mean pLDDT **`94.17`** · pTM **`0.900`**<br>`>=90`: `92.5%` · `>=70`: `92.8%` · `<50`: `6.7%` · [ModelArchive: `10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) | Rank 1 (`model_3`, AMBER-relaxed) · mean pLDDT **`85.26`** · pTM **`0.790`**<br>`>=90`: `63.6%` · `>=70`: `89.6%` · `<50`: `9.8%` |
 
 ---
 
@@ -124,7 +124,7 @@ To keep all outputs eligible for public federation via **ModelArchive** and the 
 * [x] **Phase 1 - Deterministic Gap Auditor CLI:** Paginated async UniProtKB + AFDB v6 clients, Pydantic v2 triage engine, atomic JSONL/Parquet manifests, and `respx` unit test suite.
 * [x] **Phase 2 - Sequence QA, Drift Check & Pilot Cohort Selection:** `check-drift` (live `0/50` drift on Dog Swiss-Prot `UP000805418`), `select-cohort` QA/dedupe/stratification CLI, and balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205-617` aa).
 * [x] **Phase 3 - Local Structure Prediction (WSL2 / RTX 3060 12GB):** `ADR-005` pinned-VRAM runner (`scripts/fold_batch.sh`, `kalign </dev/null` fix), `22/22` AMBER-relaxed rank-1 structures across `smoke_20261230` (`2`) and `pilot_cohort_v1` (`20`, `1h49m14s`, mean pLDDT `81.94`).
-* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `package-modelcif` + `export-kaggle` / `export-hf` + `.zenodo.json` complete; `v0.2.0` live on **Zenodo** ([`10.5281/zenodo.25821298`](https://doi.org/10.5281/zenodo.25821298)), **Kaggle** ([dataset](https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures)), and **Hugging Face** ([dataset](https://huggingface.co/datasets/Sothiss/canidfold)); **ModelArchive** (3D-Beacons) deposition remaining.
+* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `22/22` official `mmcif_ma.dic`-validated ModelCIF structures; `v0.2.0` live on **Zenodo** ([`10.5281/zenodo.25821298`](https://doi.org/10.5281/zenodo.25821298)), **Kaggle** ([dataset](https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures)), and **Hugging Face** ([dataset](https://huggingface.co/datasets/Sothiss/canidfold)); **ModelArchive** pilot [`10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) validated & staged for submission (remaining 21-model batch queued).
 
 ---
 
