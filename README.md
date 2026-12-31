@@ -5,6 +5,7 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sothiss/canidfold/blob/main/notebooks/explore_canidfold.ipynb)
 
 `canidfold` audits live UniProtKB proteomes across domestic dogs and wild canids against the AlphaFold Protein Structure Database (AFDB v6), classifies every missing or drifted sequence by root cause, and triages validated targets for reproducible structure prediction and **ModelArchive / 3D-Beacons** deposition.
 
@@ -138,6 +139,8 @@ canidfold/
 │   └── test_triage.py        # Deterministic tests pinned to verified Canidae accessions
 ├── scripts/
 │   └── fold_batch.sh         # WSL2 ADR-005 LocalColabFold batch runner
+├── notebooks/
+│   └── explore_canidfold.ipynb  # Interactive Colab explorer (live audit + py3Dmol)
 ├── docs/
 │   ├── HARDWARE.md           # Sanitized workstation spec & WSL2 folding benchmark
 │   ├── DECISIONS.md          # Architecture Decision Records (ADR-001 to ADR-005)

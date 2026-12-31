@@ -24,6 +24,16 @@ from canidfold.cohort import (
     load_excluded_from_modelcif,
     select_pilot_cohort,
 )
+from canidfold.dataset_export import (
+    DEFAULT_HF_PRETTY_NAME,
+    DEFAULT_HF_REPO_NAME,
+    DEFAULT_KAGGLE_SLUG,
+    DEFAULT_KAGGLE_SUBTITLE,
+    DEFAULT_KAGGLE_TITLE,
+    DatasetExportError,
+    export_hf_bundle,
+    export_kaggle_bundle,
+)
 from canidfold.modelcif_packager import ModelCifPackagingError, package_run_to_modelcif
 from canidfold.models import (
     AuditRunMetadata,
@@ -858,3 +868,198 @@ def select_cohort(
         )
     if out_cohort is not None:
         console.print(f"[green]Wrote cohort manifest:[/green] {out_cohort}")
+
+
+@app.command("export-kaggle")
+def export_kaggle(
+    owner: Annotated[
+        str,
+        typer.Option("--owner", help="Kaggle username owning the target dataset."),
+    ],
+    slug: Annotated[
+        str,
+        typer.Option("--slug", help="Kaggle dataset URL slug (6-50 lowercase chars/hyphens)."),
+    ] = DEFAULT_KAGGLE_SLUG,
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Dedicated staging directory (outside active run dirs)."),
+    ] = Path("dist/kaggle-export"),
+    repo_root: Annotated[
+        Path,
+        typer.Option("--repo-root", help="Repository root containing LICENSE/DATA_LICENSE."),
+    ] = Path("."),
+    manifests_dir: Annotated[
+        Path,
+        typer.Option("--manifests-dir", help="Directory containing .parquet/.meta.json manifests."),
+    ] = Path("data/manifests"),
+    modelcif_dir: Annotated[
+        Path,
+        typer.Option(
+            "--modelcif-dir",
+            help="Directory containing validated ModelCIF batch folders.",
+        ),
+    ] = Path("data/modelcif"),
+    fasta_dir: Annotated[
+        Path,
+        typer.Option("--fasta-dir", help="Directory containing provenance-pinned .fasta files."),
+    ] = Path("data/fasta"),
+    batch: Annotated[
+        list[str] | None,
+        typer.Option("--batch", help="Optional ModelCIF batch subdirectory name (repeatable)."),
+    ] = None,
+    title: Annotated[
+        str,
+        typer.Option("--title", help="Kaggle dataset title (6-50 chars)."),
+    ] = DEFAULT_KAGGLE_TITLE,
+    subtitle: Annotated[
+        str,
+        typer.Option("--subtitle", help="Kaggle dataset subtitle (20-80 chars)."),
+    ] = DEFAULT_KAGGLE_SUBTITLE,
+    include_jsonl: Annotated[
+        bool,
+        typer.Option("--include-jsonl", help="Also copy raw .jsonl audit manifests."),
+    ] = False,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Allow overwriting a non-empty --out-dir without metadata."),
+    ] = False,
+) -> None:
+    """Stage a sanitized, checksummed Kaggle dataset bundle with ``dataset-metadata.json``."""
+    try:
+        metadata, bundle = export_kaggle_bundle(
+            owner=owner,
+            slug=slug,
+            out_dir=out_dir,
+            repo_root=repo_root,
+            manifests_dir=manifests_dir,
+            modelcif_dir=modelcif_dir,
+            fasta_dir=fasta_dir,
+            batches=batch,
+            title=title,
+            subtitle=subtitle,
+            include_jsonl=include_jsonl,
+            force=force,
+        )
+    except (FileNotFoundError, DatasetExportError, ValueError, ValidationError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    summary = Table(title="Kaggle Export Bundle Summary")
+    summary.add_column("Field", style="cyan")
+    summary.add_column("Value")
+    summary.add_row("dataset_id", metadata.id)
+    summary.add_row("license", bundle.license)
+    summary.add_row(
+        "uniprot_releases",
+        ", ".join(bundle.uniprot_releases) if bundle.uniprot_releases else "n/a",
+    )
+    summary.add_row("parquet_files", str(bundle.parquet_count))
+    summary.add_row("fasta_files", str(bundle.fasta_count))
+    summary.add_row(
+        "modelcif_batches",
+        ", ".join(bundle.modelcif_batches) if bundle.modelcif_batches else "none",
+    )
+    summary.add_row("modelcif_targets", str(bundle.modelcif_target_count))
+    summary.add_row("file_count", str(bundle.file_count))
+    summary.add_row("total_bytes", f"{bundle.total_bytes:,}")
+    console.print(summary)
+    console.print(f"[green]Staged Kaggle bundle to:[/green] {out_dir}")
+    console.print(
+        f"[bold]Upload command:[/bold] kaggle datasets create -p {out_dir} --dir-mode zip"
+    )
+
+
+@app.command("export-hf")
+def export_hf(
+    owner: Annotated[
+        str,
+        typer.Option("--owner", help="Hugging Face username or org owning the dataset repo."),
+    ],
+    repo_name: Annotated[
+        str,
+        typer.Option("--repo-name", help="Hugging Face dataset repository name."),
+    ] = DEFAULT_HF_REPO_NAME,
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Dedicated staging directory (outside active run dirs)."),
+    ] = Path("dist/hf-export"),
+    repo_root: Annotated[
+        Path,
+        typer.Option("--repo-root", help="Repository root containing LICENSE/DATA_LICENSE."),
+    ] = Path("."),
+    manifests_dir: Annotated[
+        Path,
+        typer.Option("--manifests-dir", help="Directory containing .parquet/.meta.json manifests."),
+    ] = Path("data/manifests"),
+    modelcif_dir: Annotated[
+        Path,
+        typer.Option(
+            "--modelcif-dir",
+            help="Directory containing validated ModelCIF batch folders.",
+        ),
+    ] = Path("data/modelcif"),
+    fasta_dir: Annotated[
+        Path,
+        typer.Option("--fasta-dir", help="Directory containing provenance-pinned .fasta files."),
+    ] = Path("data/fasta"),
+    batch: Annotated[
+        list[str] | None,
+        typer.Option("--batch", help="Optional ModelCIF batch subdirectory name (repeatable)."),
+    ] = None,
+    pretty_name: Annotated[
+        str,
+        typer.Option("--pretty-name", help="Dataset display title in HF README.md frontmatter."),
+    ] = DEFAULT_HF_PRETTY_NAME,
+    include_jsonl: Annotated[
+        bool,
+        typer.Option("--include-jsonl", help="Also copy raw .jsonl audit manifests."),
+    ] = False,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Allow overwriting a non-empty --out-dir without card."),
+    ] = False,
+) -> None:
+    """Stage a sanitized, checksummed Hugging Face dataset bundle with Dataset Card README.md."""
+    try:
+        card_meta, bundle = export_hf_bundle(
+            owner=owner,
+            repo_name=repo_name,
+            out_dir=out_dir,
+            repo_root=repo_root,
+            manifests_dir=manifests_dir,
+            modelcif_dir=modelcif_dir,
+            fasta_dir=fasta_dir,
+            batches=batch,
+            pretty_name=pretty_name,
+            include_jsonl=include_jsonl,
+            force=force,
+        )
+    except (FileNotFoundError, DatasetExportError, ValueError, ValidationError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    summary = Table(title="Hugging Face Export Bundle Summary")
+    summary.add_column("Field", style="cyan")
+    summary.add_column("Value")
+    summary.add_row("repo_id", card_meta.repo_id)
+    summary.add_row("license", card_meta.license)
+    summary.add_row(
+        "uniprot_releases",
+        ", ".join(bundle.uniprot_releases) if bundle.uniprot_releases else "n/a",
+    )
+    summary.add_row("parquet_configs", str(len(card_meta.configs)))
+    summary.add_row("parquet_files", str(bundle.parquet_count))
+    summary.add_row("fasta_files", str(bundle.fasta_count))
+    summary.add_row(
+        "modelcif_batches",
+        ", ".join(bundle.modelcif_batches) if bundle.modelcif_batches else "none",
+    )
+    summary.add_row("modelcif_targets", str(bundle.modelcif_target_count))
+    summary.add_row("file_count", str(bundle.file_count))
+    summary.add_row("total_bytes", f"{bundle.total_bytes:,}")
+    console.print(summary)
+    console.print(f"[green]Staged Hugging Face bundle to:[/green] {out_dir}")
+    console.print(
+        f"[bold]Upload command:[/bold] hf upload {card_meta.repo_id} {out_dir} . "
+        "--repo-type dataset"
+    )
