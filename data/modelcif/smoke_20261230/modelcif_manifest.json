@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "packaged_at": "2026-12-31T01:00:47.317167Z",
+  "tool_version": "0.1.0",
+  "license": "CC-BY-4.0",
+  "software_name": "LocalColabFold",
+  "software_version": "1.6.3",
+  "software_commit": "1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9",
+  "model_preset": "alphafold2_ptm",
+  "run_dir_name": "smoke_20261230",
+  "target_count": 2,
+  "checksums": {
+    "P49823.cif": "fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534",
+    "P54835.cif": "0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6"
+  },
+  "targets": [
+    {
+      "target": "P49823",
+      "entry_id": "CANIDFOLD_P49823",
+      "cif_filename": "P49823.cif",
+      "cif_sha256": "fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534",
+      "cif_bytes": 520681,
+      "source_pdb_filename": "P49823_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "fc6a2472bf4638c329e21ad94f81f4dde0ca4742778ef6cb520ab0dbe19e654b",
+      "source_scores_filename": "P49823_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "2b70f1e6beb39878bd323f5ac7961da3135eccadaf1e1567d1bde17917699d07",
+      "is_relaxed": true,
+      "atom_count": 6034,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 388,
+        "mean_plddt": 94.17,
+        "pct_ge_90": 92.5,
+        "pct_ge_70": 92.8,
+        "pct_lt_50": 6.7,
+        "ptm": 0.9
+      },
+      "provenance": {
+        "accession": "P49823",
+        "uniprot_id": "ODPA_CANLF",
+        "reviewed": true,
+        "protein_name": "Pyruvate dehydrogenase E1 component subunit alpha, somatic form, mitochondrial",
+        "gene_name": "PDHA1",
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 2,
+        "sequence_crc64": "F2DEC6B9D5370AC3",
+        "last_sequence_update_date": "2026-01-28",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "P49823|9615|2|F2DEC6B9D5370AC3",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [],
+      "validated": true
+    },
+    {
+      "target": "P54835",
+      "entry_id": "CANIDFOLD_P54835",
+      "cif_filename": "P54835.cif",
+      "cif_sha256": "0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6",
+      "cif_bytes": 606597,
+      "source_pdb_filename": "P54835_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb",
+      "source_pdb_sha256": "a2fd7c2f692ab41aec500bd8cd5bb5157985398282cc2152a517e6205395a37c",
+      "source_scores_filename": "P54835_scores_rank_001_alphafold2_ptm_model_3_seed_000.json",
+      "source_scores_sha256": "466b73ebaec2c328462f66a5079842126eaceccf5ecdb3f0b0525df418a3ee79",
+      "is_relaxed": true,
+      "atom_count": 7016,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 3,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 450,
+        "mean_plddt": 85.26,
+        "pct_ge_90": 63.6,
+        "pct_ge_70": 89.6,
+        "pct_lt_50": 9.8,
+        "ptm": 0.79
+      },
+      "provenance": {
+        "accession": "P54835",
+        "uniprot_id": "EFTU_CANLF",
+        "reviewed": true,
+        "protein_name": "Elongation factor Tu, mitochondrial",
+        "gene_name": "TUFM",
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 2,
+        "sequence_crc64": "75A26E015DF22181",
+        "last_sequence_update_date": "2026-01-28",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "P54835|9615|2|75A26E015DF22181",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [],
+      "validated": true
+    }
+  ]
+}

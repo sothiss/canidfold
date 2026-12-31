@@ -62,3 +62,14 @@ Copy the template below to the bottom of this file, increment the three-digit en
 - **Decisions / Next:** Pending strategic fork before scaling compute:
   - **Phase 4 track (deposition readiness):** Prototype `python-modelcif` conversion and `_ma_target_ref_db_details` provenance validation using the two verified `smoke_20261230` structures.
   - **Phase 2 track (cohort expansion):** Implement `canidfold check-drift` for Canidae entries carrying `database:alphafolddb` and curate a 15–25 protein pilot cohort (`<= 850 aa`) ahead of the reproducible Phase 3 WSL2 batch runner.
+
+---
+
+## Entry 006 — 2026-12-30: Phase 4 ModelCIF Packager & `smoke_20261230` Packaging
+- **Phase / Scope:** Phase 4 — `package-modelcif` CLI & `smoke_20261230` ModelCIF bundle
+- **Summary:** Implemented `src/canidfold/modelcif_packager.py`, strict Pydantic v2 ModelCIF models in `src/canidfold/models.py`, the `package-modelcif` Typer command in `src/canidfold/cli.py`, and 12 deterministic offline tests in `tests/test_modelcif.py` (commit `565544c`). Added `_atom_site.auth_comp_id` and `_atom_site.auth_atom_id` for full Mol* author-ID compatibility, then packaged both `smoke_20261230` targets against the UniProt `2026_04` Parquet manifest and pilot FASTA with zero QA flags and zero errors:
+  - `P49823` (`ODPA_CANLF` / `PDHA1`, `388 aa`, `6,034` atoms): mean pLDDT `94.17`, pTM `0.900`, `>=90`: `92.5%`, `>=70`: `92.8%`, `<50`: `6.7%`.
+  - `P54835` (`EFTU_CANLF` / `TUFM`, `450 aa`, `7,016` atoms): mean pLDDT `85.26`, pTM `0.790`, `>=90`: `63.6%`, `>=70`: `89.6%`, `<50`: `9.8%`.
+  - Verified both `.cif` files load cleanly in Mol* (`Biomolecular Structure Viewer`) with the pLDDT `confidence` overlay active.
+- **Evidence & Artifacts:** Commit `565544c`; [RUN_LOG.md](RUN_LOG.md); `data/modelcif/smoke_20261230/P49823.cif` (`520,681` bytes, SHA-256: `fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534`); `data/modelcif/smoke_20261230/P54835.cif` (`606,597` bytes, SHA-256: `0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6`); `data/modelcif/smoke_20261230/modelcif_manifest.json` (`4,160` bytes, SHA-256: `869b2eec4fd721494d7f6b142970aba32a39d2dc7e186ade6e09e6059e17d51e`).
+- **Decisions / Next:** Compliant with [ADR-001](DECISIONS.md#adr-001-open-weight-licensing-only-exclude-alphafold-server--af3) (`CC-BY-4.0`), [ADR-003](DECISIONS.md#adr-003-mandatory-uniprot-query-filter--sequence-drift-provenance) (UniProt version/CRC64/release embedded in `_ma_target_ref_db_details` and `_ma_software_parameter`), and [ADR-004](DECISIONS.md#adr-004-git-hygiene-vs-external-release-storage-for-heavy-manifests) (`data/modelcif/**/*.cif` ignored in `.gitignore`, `modelcif_manifest.json` tracked). Release tags (`v0.2.0-pilot` / `v0.3.0-modelcif`) are deferred pending review; ready to proceed with commit approval and Phase 2 pilot cohort selection.

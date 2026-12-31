@@ -1130,7 +1130,9 @@ def render_modelcif(
             f"{atom.occupancy:.2f}",
             f"{atom.b_factor:.2f}",
             atom.auth_seq_id,
+            atom.comp_id,
             atom.chain_id,
+            atom.atom_name,
             1,
         ]
         for atom in structure.atoms
@@ -1154,7 +1156,9 @@ def render_modelcif(
             "_atom_site.occupancy",
             "_atom_site.B_iso_or_equiv",
             "_atom_site.auth_seq_id",
+            "_atom_site.auth_comp_id",
             "_atom_site.auth_asym_id",
+            "_atom_site.auth_atom_id",
             "_atom_site.pdbx_PDB_model_num",
         ],
         atom_rows,

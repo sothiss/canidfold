@@ -1,6 +1,6 @@
 # canidfold Run Log
 
-Append-only register of live UniProtKB / AlphaFold DB v6 audits and exported FASTA artifacts, with exact disk byte sizes and SHA-256 checksums. Heavy `.jsonl` and `.parquet` manifests are excluded from Git (see ADR-004) and retained for GitHub Release / Zenodo archival.
+Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA artifacts, and ModelCIF packaging runs, with exact disk byte sizes and SHA-256 checksums. Heavy `.jsonl`/`.parquet` manifests and `.cif` structure files (`data/modelcif/**/*.cif`) are excluded from Git (see ADR-004); `*.meta.json`, `modelcif_manifest.json`, and checksums remain tracked for GitHub Release / Zenodo archival.
 
 ---
 
@@ -102,3 +102,26 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits and exported FAS
 - **Mol* pLDDT Visualization Figures (committed):**
   - `docs/assets/p49823_plddt.png` (`470,168` bytes)
   - `docs/assets/p54835_plddt.png` (`586,864` bytes)
+
+---
+
+## 2026-12-30 — Phase 4 ModelCIF Packaging (`smoke_20261230`)
+
+- **Packager Commit:** `565544c` (`feat(phase4): add ModelCIF packager CLI, provenance validation, and offline tests`, plus `_atom_site.auth_comp_id` / `_atom_site.auth_atom_id` addition for Mol* compatibility)
+- **Command:** `uv run canidfold package-modelcif --run-dir runs/smoke_20261230 --out-dir data/modelcif/smoke_20261230 --manifest data/manifests/canidfold_taxon9608_20261230T185322Z.parquet --fasta data/fasta/pilot_local_rtx_3060.fasta`
+- **Packaged Timestamp (UTC):** `2026-12-31T01:00:47.317167Z`
+- **Provenance & Licensing:** LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`), `alphafold2_ptm`, UniProt `2026_04` (`last_sequence_update_date: 2026-01-28`, `taxon_id: 9615`, `UP000805418`), license `CC-BY-4.0` (ADR-001).
+
+| Target | Length | Atoms | Provenance Header | Model | Mean pLDDT | pTM | `>=90` | `>=70` | `<50` | QA Flags | Validated |
+|---|---:|---:|---|---|---:|---:|---:|---:|---:|---|---|
+| `P49823` (`ODPA_CANLF` / `PDHA1`) | `388 aa` | `6,034` | `P49823\|9615\|2\|F2DEC6B9D5370AC3` | `model_2` (relaxed, seed `0`) | `94.17` | `0.900` | `92.5%` | `92.8%` | `6.7%` | none | yes |
+| `P54835` (`EFTU_CANLF` / `TUFM`) | `450 aa` | `7,016` | `P54835\|9615\|2\|75A26E015DF22181` | `model_3` (relaxed, seed `0`) | `85.26` | `0.790` | `63.6%` | `89.6%` | `9.8%` | none | yes |
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/modelcif/smoke_20261230/P49823.cif` | 520,681 | `fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534` |
+| `data/modelcif/smoke_20261230/P54835.cif` | 606,597 | `0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6` |
+| `data/modelcif/smoke_20261230/modelcif_manifest.json` | 4,160 | `869b2eec4fd721494d7f6b142970aba32a39d2dc7e186ade6e09e6059e17d51e` |
+
+- **Mol* Sidecar Check:** Both `P49823.cif` and `P54835.cif` loaded in the Biomolecular Structure Viewer (Mol*) with `confidence: true` and zero load errors.
+- **Git Policy (ADR-004):** `data/modelcif/**/*.cif` files are `.gitignore`d; `data/modelcif/smoke_20261230/modelcif_manifest.json` stays tracked in Git.

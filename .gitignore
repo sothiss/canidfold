@@ -19,8 +19,9 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Heavy or transient audit outputs (keep *.meta.json, *.report.md, and data/fasta/*.fasta)
+# Heavy or transient audit/ModelCIF outputs (keep *.meta.json, *.report.md, data/fasta/*.fasta, and modelcif_manifest.json)
 data/manifests/*.jsonl
 data/manifests/*.parquet
 data/manifests/*.tmp
+data/modelcif/**/*.cif
 *.tmp
