@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from canidfold.models import AuditRunMetadata, CohortManifest, ModelCifManifest
 
-DEFAULT_TOOL_VERSION = "0.1.0"
+DEFAULT_TOOL_VERSION = "0.2.0"
 OPEN_DATA_LICENSE = "CC-BY-4.0"
 DEFAULT_REPO_URL = "https://github.com/sothiss/canidfold"
 

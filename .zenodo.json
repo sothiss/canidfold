@@ -1,0 +1,44 @@
+{
+  "title": "canidfold: Deterministic structural biology gap auditor and ModelCIF preparation pipeline for Canidae",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "publication_date": "2026-12-31",
+  "description": "Open-science structural biology gap auditor, drift checker, pilot cohort selector, and ModelCIF packaging pipeline for the Canidae family (NCBI taxonomy_id:9608). Dual-licensed: source code under MIT; audit manifests, documentation, and validated open-weight ModelCIF structures (LocalColabFold 1.6.3 / alphafold2_ptm, UniProt 2026_04 baseline) under CC-BY-4.0. Includes 22 validated ModelCIF structures across smoke_20261230 (2 Swiss-Prot reviewed Dog targets) and pilot_cohort_v1 (10 Dog + 10 Red Fox targets, 205-617 aa).",
+  "creators": [
+    {
+      "name": "Severi Gonçalves, Alice",
+      "orcid": "0009-0003-0048-8982"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "structural-biology",
+    "canidae",
+    "uniprot",
+    "alphafold",
+    "colabfold",
+    "modelcif",
+    "modelarchive",
+    "3d-beacons",
+    "bioinformatics",
+    "open-science"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/sothiss/canidfold",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/sothiss/canidfold",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}

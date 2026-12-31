@@ -20,7 +20,7 @@ from canidfold.models import (
 )
 from canidfold.triage import classify_protein
 
-DEFAULT_TOOL_VERSION = "0.1.0"
+DEFAULT_TOOL_VERSION = "0.2.0"
 OPEN_DATA_LICENSE = "CC-BY-4.0"
 
 CANONICAL_LENGTH_BUCKETS: tuple[str, ...] = (

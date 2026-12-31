@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use canidfold in your research, please cite it using these metadata."
 title: "canidfold: Deterministic structural biology gap auditor and ModelCIF preparation pipeline for Canidae"
 type: software
-version: "0.1.0"
-date-released: "2026-12-30"
+version: "0.2.0"
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/sothiss/canidfold"
 url: "https://github.com/sothiss/canidfold"

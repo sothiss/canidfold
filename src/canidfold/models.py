@@ -166,7 +166,7 @@ class AuditRunMetadata(BaseModel):
     max_length: int | None = Field(default=None, ge=1)
     exclude_fragments: bool = False
     limit: int | None = Field(default=None, ge=1)
-    tool_version: str = "0.1.0"
+    tool_version: str = "0.2.0"
     license: str = "CC-BY-4.0"
 
     @field_validator("audited_at")
@@ -276,7 +276,7 @@ class ModelCifManifest(BaseModel):
 
     schema_version: str = "1.0.0"
     packaged_at: datetime
-    tool_version: str = "0.1.0"
+    tool_version: str = "0.2.0"
     license: str = "CC-BY-4.0"
     software_name: str = "LocalColabFold"
     software_version: str = Field(min_length=1)
@@ -370,7 +370,7 @@ class CohortManifest(BaseModel):
 
     schema_version: str = "1.0.0"
     created_at: datetime
-    tool_version: str = "0.1.0"
+    tool_version: str = "0.2.0"
     license: str = "CC-BY-4.0"
     criteria: CohortSelectionCriteria
     input_manifests: list[str]

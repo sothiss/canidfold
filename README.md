@@ -83,16 +83,20 @@ uv run canidfold summarize data/manifests/<manifest-file>.parquet
 
 ```
 
-### 3. Export Clean FASTA Targets
+### 4. Export Targets, Package ModelCIF & Stage Release Bundles
 
-Export only verified, non-quarantined targets with provenance embedded directly in the FASTA header (`acc|taxon|seq_ver|crc64`):
+Export only verified, non-quarantined targets with provenance embedded directly in the FASTA header (`acc|taxon|seq_ver|crc64`), scan for live AFDB v6 sequence drift, curate balanced cohorts, package ModelCIF bundles, or stage Kaggle / Hugging Face datasets:
 
 ```bash
 uv run canidfold export-fasta data/manifests/<manifest-file>.parquet --tier local_rtx_3060 --limit 25
-
+uv run canidfold check-drift --proteome UP000805418 --reviewed-only --limit 50
+uv run canidfold select-cohort --manifest data/manifests/<manifest-a>.parquet --manifest data/manifests/<manifest-b>.parquet --count 20
+uv run canidfold package-modelcif --run-dir runs/pilot_cohort_v1 --out-dir data/modelcif/pilot_cohort_v1 --fasta data/fasta/pilot_cohort_v1.fasta
+uv run canidfold export-kaggle --owner aliceseverigoncalves --out-dir dist/kaggle-export
+uv run canidfold export-hf --owner sothiss --out-dir dist/hf-export
 ```
 
-### 4. Run Tests & Linting
+### 5. Run Tests & Linting
 
 ```bash
 uv run ruff check .
@@ -115,9 +119,9 @@ To keep all outputs eligible for public federation via **ModelArchive** and the 
 
 * [x] **Phase 0 - Live API Verification:** Verified UniProtKB `database:alphafolddb` filtering, AFDB v6 sequence-drift checks, and Canidae edge-case taxonomy (`U`, `X`, `B/Z`, post-sync drift, and cutoff walls).
 * [x] **Phase 1 - Deterministic Gap Auditor CLI:** Paginated async UniProtKB + AFDB v6 clients, Pydantic v2 triage engine, atomic JSONL/Parquet manifests, and `respx` unit test suite.
-* [ ] **Phase 2 - Sequence QA & Pilot Cohort Selection:** Full Canidae baseline snapshot (`taxonomy_id:9608`), ortholog sanity checks to filter assembly frameshifts, and selection of a 15-25 protein pilot cohort (`<= 850` aa).
-* [ ] **Phase 3 - Local Structure Prediction (WSL2 / RTX 3060 12GB):** Reproducible LocalColabFold batch runner with JAX compilation caching, length-sorted batching, and automated pLDDT/PAE metric capture.
-* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `python-modelcif` conversion and validation pipeline, initial pilot deposition to **ModelArchive** (federated to 3D-Beacons), and versioned **Zenodo** DOI release for the auditor and baseline manifests.
+* [x] **Phase 2 - Sequence QA, Drift Check & Pilot Cohort Selection:** `check-drift` (live `0/50` drift on Dog Swiss-Prot `UP000805418`), `select-cohort` QA/dedupe/stratification CLI, and balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205-617` aa).
+* [x] **Phase 3 - Local Structure Prediction (WSL2 / RTX 3060 12GB):** `ADR-005` pinned-VRAM runner (`scripts/fold_batch.sh`, `kalign </dev/null` fix), `22/22` AMBER-relaxed rank-1 structures across `smoke_20261230` (`2`) and `pilot_cohort_v1` (`20`, `1h49m14s`, mean pLDDT `81.94`).
+* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `package-modelcif` + `export-kaggle` / `export-hf` + `.zenodo.json` complete (`v0.2.0` bundles staged); external upload to **Kaggle**, **Hugging Face**, **ModelArchive** (3D-Beacons), and **Zenodo** DOI minting queued.
 
 ---
 
@@ -128,15 +132,23 @@ canidfold/
 ├── AGENTS.md                 # Workspace engineering and scientific contract
 ├── LICENSE                   # MIT License (source code)
 ├── DATA_LICENSE              # CC BY 4.0 License (manifests, datasets, structures)
+├── CITATION.cff              # Machine-readable citation metadata (ORCID)
+├── .zenodo.json              # Zenodo GitHub-integration release metadata
 ├── pyproject.toml
 ├── src/canidfold/
 │   ├── models.py             # Pydantic v2 contracts and provenance schemas
 │   ├── triage.py             # Pure deterministic GapReason & ComputeTier logic
 │   ├── uniprot.py            # Async UniProtKB client with Link-header pagination
 │   ├── afdb.py               # Async AFDB v6 client with bounded concurrency & drift checks
-│   └── cli.py                # Typer CLI (audit, summarize, export-fasta)
+│   ├── cohort.py             # Deterministic cohort QA, dedupe & stratification
+│   ├── modelcif_packager.py  # Offline ModelCIF emitter, provenance & validation
+│   ├── dataset_export.py     # Kaggle & Hugging Face bundle staging & hygiene checks
+│   └── cli.py                # Typer CLI (audit, check-drift, select-cohort, package-modelcif, export-*)
 ├── tests/
-│   └── test_triage.py        # Deterministic tests pinned to verified Canidae accessions
+│   ├── test_triage.py        # Deterministic tests pinned to verified Canidae accessions
+│   ├── test_phase2.py        # Offline check-drift & select-cohort tests
+│   ├── test_modelcif.py      # Offline ModelCIF packaging & validation tests
+│   └── test_dataset_export.py # Offline Kaggle & HF export hygiene tests
 ├── scripts/
 │   └── fold_batch.sh         # WSL2 ADR-005 LocalColabFold batch runner
 ├── notebooks/

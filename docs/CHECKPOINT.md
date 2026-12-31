@@ -2,15 +2,15 @@
 
 **Project Name:** `canidfold`
 **Core Objective:** Deterministic structural biology gap auditor and ModelCIF preparation pipeline for the Canidae family (`taxonomy_id:9608`), producing open-licensed, provenance-pinned datasets ready for ModelArchive and 3D-Beacons deposition[cite: 7, 8].
-**Current Phase / Milestone:** `pilot_cohort_v1` (`20/20` targets, `10` Dog + `10` Red Fox, `205–617 aa`) folded in `1h49m14s` on RTX 3060 12GB (`ADR-005`), QA-inspected, packaged into `20` validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`), and spot-checked in Mol* (`mean-of-means pLDDT 81.94`, `mean pTM 0.748`). Release tags deferred pending review.
+**Current Phase / Milestone:** `v0.2.0` release prep complete — version bumped (`0.2.0`), `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md` added, and all three external bundles (`Kaggle`, `Hugging Face`, `ModelArchive`) staged & checksummed under `dist/` (`22` validated ModelCIF structures across `smoke_20261230` and `pilot_cohort_v1`). Awaiting review before commit, annotated tag `v0.2.0`, and push.
 **Workspace:** `canidfold` repo root (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
 
 ---
 
 ## 1. Active Context
 
-- **Current Focus:** `pilot_cohort_v1` (`20/20` targets) is folded, closeout-inspected (`0` errors, `2` expected disorder flags on `HSPB1`/`DYRK2`), and packaged into validated ModelCIF files with `data/modelcif/pilot_cohort_v1/modelcif_manifest.json` (`38,127` bytes). Fixed `kalign 2.04` non-interactive stdin hang by adding `</dev/null` to `scripts/fold_batch.sh`. Ready for review before committing closeout artifacts.
-- **Working Branch / Scope:** `main` (`07ea516`, following `920296f` and `565544c`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, and offline ModelCIF packaging; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
+- **Current Focus:** `v0.2.0` release preparation complete: Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`, `41` files / `25.2 MB`), Hugging Face (`sothiss/canidfold`, `41` files / `25.2 MB`), and ModelArchive (`22` `.cif` / `11.9 MB` + `SHA256SUMS.txt` + `modelarchive_deposition_table.csv`) staged locally under ignored `dist/`.
+- **Working Branch / Scope:** `main` (`fd77bc1`, following `fecab7c`, `07ea516`, `920296f`, `565544c`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, offline ModelCIF packaging, and Kaggle/HF bundle export; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
 - **Active Hypotheses / Open Questions:**
   - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
   - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
@@ -48,13 +48,15 @@
 - [x] Implemented Phase 2 `check-drift` and `select-cohort` CLIs (`src/canidfold/{uniprot,models,cohort,cli}.py`) with 5 deterministic offline tests (`tests/test_phase2.py`, `49/49` suite passing).
 - [x] Ran bounded live `check-drift` smoke check (`UP000805418`, `--reviewed-only --limit 50`, UniProt `2026_04`: `50/50` exact matches, `0.00%` drift) and curated balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205–617 aa`, `data/fasta/pilot_cohort_v1.fasta` + `data/manifests/pilot_cohort_v1.cohort.json`), committed as `07ea516`.
 - [x] Completed Phase 3 WSL2 folding of `pilot_cohort_v1` (`20/20` AMBER-relaxed rank-1 structures, `1h49m14s`, `0` errors, mean-of-means pLDDT `81.94`, mean pTM `0.748`) and fixed `kalign 2.04` stdin EOF hang with `</dev/null` in `scripts/fold_batch.sh`.
-- [x] Packaged all `20` `pilot_cohort_v1` targets into validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`, `38,127` bytes; `.cif` files `.gitignore`d per ADR-004), spot-checked `A0A8I3MUB7.cif` (`WDR1`, `97.03` pLDDT) and `A0ABM4XVB4.cif` (`TOMT`, `95.87` pLDDT) in Mol* (`confidence: true`), and logged full SHA-256 checksums in `docs/RUN_LOG.md` and `docs/JOURNAL.md` (Entry `008`).
+- [x] Packaged all `20` `pilot_cohort_v1` targets into validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`, `38,127` bytes; `.cif` files `.gitignore`d per ADR-004), spot-checked `A0A8I3MUB7.cif` (`WDR1`, `97.03` pLDDT) and `A0ABM4XVB4.cif` (`TOMT`, `95.87` pLDDT) in Mol* (`confidence: true`), and committed closeout + `</dev/null` fix as `fd77bc1`.
+- [x] Added `export-kaggle` / `export-hf` CLIs and Colab exploration notebook (`fecab7c`).
+- [x] Bumped version to `0.2.0`, added `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md`, refreshed `README.md`, and staged verified Kaggle (`dist/kaggle-export`), Hugging Face (`dist/hf-export`), and ModelArchive (`dist/modelarchive-bundle`) release bundles.
 
 ### In Progress
-- Awaiting user review of `scripts/fold_batch.sh`, `data/modelcif/pilot_cohort_v1/modelcif_manifest.json`, `docs/RUN_LOG.md`, `docs/JOURNAL.md`, and `docs/CHECKPOINT.md` before `git commit`/`push` (no release tags yet).
+- Awaiting user review of `v0.2.0` release prep before committing, creating annotated tag `v0.2.0`, and pushing to `origin main`.
 
 ### Next Up (Prioritized)
-1. **Release & Open Deposition:** Decide on release tag (`v0.2.0-pilot` / `v0.3.0-modelcif`) and upload `pilot_cohort_v1` ModelCIF + Parquet snapshot to GitHub Releases / Zenodo / ModelArchive.
+1. **External Uploads & DOI Minting:** Publish GitHub Release `v0.2.0` (auto-mints Zenodo DOI), upload Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`) and Hugging Face (`sothiss/canidfold`), and submit `dist/modelarchive-bundle` to ModelArchive.
 2. **Expanded TrEMBL Drift Audit:** Run `canidfold check-drift` across unreviewed Canidae entries with `database:alphafolddb`.
 3. **Next Cohort Batch:** Curate and fold `pilot_cohort_v2` (e.g., expanding Red Fox / Dog coverage or `851–1000 aa` caution tier).
 
@@ -103,8 +105,8 @@
   - `uv run ruff check .`
   - `uv run pytest -v`
   - `uv run pytest --cov=canidfold --cov-report=term-missing`
-- **Coverage Metrics (as of 2026-12-30):**
-  - Unit Test Suite: **49/49 passed in `1.21s`** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — 32 tests in `tests/test_triage.py`, 12 offline tests in `tests/test_modelcif.py`, 5 offline tests in `tests/test_phase2.py`).
+- **Coverage Metrics (as of 2026-12-31):**
+  - Unit Test Suite: **54/54 passed in `2.14s`** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — `test_triage.py`: 32, `test_modelcif.py`: 12, `test_phase2.py`: 5, `test_dataset_export.py`: 5).
   - Phase 1 Baseline Statement Coverage (`v0.1.0`, pre-Phase 4): **85% total (`675` statements, `101` missed)**
     - `src/canidfold/__init__.py`: **80%** (`5` stmts, `1` miss)
     - `src/canidfold/afdb.py`: **73%** (`93` stmts, `25` miss)
@@ -140,7 +142,8 @@
 - **2026-12-30 — Phase 3 Smoke Test (`smoke_20261230`) & GPU Memory Policy Validated:** Completed LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`, `alphafold2_ptm`) runs in WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 OC 12GB for both Swiss-Prot pilot targets — `P49823` (mean pLDDT `94.17`, pTM `0.900`, `68x` Model 2 speedup via pinned VRAM, `4m26s` total wall time) and `P54835` (mean pLDDT `85.26`, pTM `0.790`) — with SHA-256 checksums in `docs/RUN_LOG.md`, Mol* hero figures in `docs/assets/` / `README.md`, hardware spec in `docs/HARDWARE.md`, and `ADR-005` in `docs/DECISIONS.md`.
 - **2026-12-30 — Phase 4 ModelCIF Packager (`565544c`) & `smoke_20261230` Packaging:** Added `src/canidfold/modelcif_packager.py`, strict Pydantic v2 ModelCIF models, `package-modelcif` CLI, and 12 offline tests (`44/44` suite passing). Packaged `P49823` and `P54835` into validated `.cif` files + `data/modelcif/smoke_20261230/modelcif_manifest.json` (`CC-BY-4.0`, UniProt `2026_04`, zero QA flags), verified both in Mol* with `confidence: true`, extended ADR-004 to ignore `data/modelcif/**/*.cif`, and added author ORCID to `CITATION.cff` (`920296f`).
 - **2026-12-30 — Phase 2 `check-drift`, `select-cohort` & `pilot_cohort_v1` Curated:** Implemented `check-drift` and `select-cohort` CLIs plus 5 offline tests (`49/49` suite passing). Verified `0/50` drift (`0.00%`) on Domestic Dog Swiss-Prot (`UP000805418`, UniProt `2026_04`) and curated balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205–617 aa`, excluding `smoke_20261230`) into `data/fasta/pilot_cohort_v1.fasta` and `data/manifests/pilot_cohort_v1.cohort.json` (`07ea516`).
-- **2026-12-31 — `pilot_cohort_v1` Folded (20/20), `kalign` Stdin Fix & ModelCIF Packaged:** Completed all `20/20` AMBER-relaxed rank-1 structures in `1h49m14s` (`mean-of-means pLDDT 81.94`, `mean pTM 0.748`, top model `WDR1` `97.03` / `0.930`), fixed `kalign 2.04` non-interactive stdin EOF hang via `</dev/null` in `scripts/fold_batch.sh`, packaged `20` validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`), and spot-checked `WDR1` + `TOMT` in Mol*.
+- **2026-12-31 — `pilot_cohort_v1` Folded (20/20), `kalign` Stdin Fix & ModelCIF Packaged:** Completed all `20/20` AMBER-relaxed rank-1 structures in `1h49m14s` (`mean-of-means pLDDT 81.94`, `mean pTM 0.748`, top model `WDR1` `97.03` / `0.930`), fixed `kalign 2.04` non-interactive stdin EOF hang via `</dev/null` in `scripts/fold_batch.sh`, packaged `20` validated ModelCIF files (`data/modelcif/pilot_cohort_v1/modelcif_manifest.json`), and spot-checked `WDR1` + `TOMT` in Mol* (`fd77bc1`).
+- **2026-12-31 — `v0.2.0` Release Prep & External Bundles Staged:** Bumped version to `0.2.0`, added `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md`, refreshed `README.md`, and staged verified Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`), Hugging Face (`sothiss/canidfold`), and ModelArchive (`22` `.cif` + `SHA256SUMS.txt` + deposition CSV) bundles under `dist/`.
 
 ---
 
