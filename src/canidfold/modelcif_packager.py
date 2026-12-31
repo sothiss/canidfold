@@ -133,8 +133,11 @@ REQUIRED_MODELCIF_CATEGORIES: tuple[str, ...] = (
     "_ma_qa_metric",
     "_ma_qa_metric_global",
     "_ma_qa_metric_local",
+    "_atom_type",
     "_atom_site",
 )
+
+_CIF_INAPPLICABLE = object()
 
 
 class ModelCifPackagingError(ValueError):
@@ -709,9 +712,11 @@ def _parse_model_suffix(suffix: str) -> tuple[str, int | None, int | None]:
     return suffix.strip(), None, None
 
 
-def _format_cif_value(value: str | int | float | None) -> str:
+def _format_cif_value(value: Any) -> str:
     if value is None:
         return "?"
+    if value is _CIF_INAPPLICABLE:
+        return "."
     if isinstance(value, bool):
         return "yes" if value else "no"
     if isinstance(value, int):
@@ -829,12 +834,11 @@ def render_modelcif(
     _append_pair(lines, "_entity.pdbx_description", title)
     lines.append("#")
 
-    if provenance.organism_name or provenance.taxon_id is not None or provenance.gene_name:
+    if provenance.organism_name or provenance.taxon_id is not None:
         _append_pair(lines, "_entity_src_nat.entity_id", 1)
         _append_pair(lines, "_entity_src_nat.pdbx_src_id", 1)
         _append_pair(lines, "_entity_src_nat.pdbx_organism_scientific", provenance.organism_name)
         _append_pair(lines, "_entity_src_nat.pdbx_ncbi_taxonomy_id", provenance.taxon_id)
-        _append_pair(lines, "_entity_src_nat.pdbx_gene_src_gene", provenance.gene_name)
         lines.append("#")
 
     primary_chain = structure.chains[0]
@@ -922,21 +926,22 @@ def render_modelcif(
     _append_loop(
         lines,
         [
-            "_ma_target_entity_instance.ordinal_id",
             "_ma_target_entity_instance.asym_id",
             "_ma_target_entity_instance.entity_id",
             "_ma_target_entity_instance.details",
         ],
-        [
-            [idx, chain, 1, f"Target instance {chain}"]
-            for idx, chain in enumerate(structure.chains, start=1)
-        ],
+        [[chain, 1, f"Target instance {chain}"] for chain in structure.chains],
     )
 
     _append_pair(lines, "_ma_target_ref_db_details.target_entity_id", 1)
     _append_pair(lines, "_ma_target_ref_db_details.db_name", "UNP")
     _append_pair(lines, "_ma_target_ref_db_details.db_accession", provenance.accession)
-    _append_pair(lines, "_ma_target_ref_db_details.db_code", provenance.uniprot_id)
+    _append_pair(
+        lines,
+        "_ma_target_ref_db_details.db_code",
+        provenance.uniprot_id or provenance.accession,
+    )
+    _append_pair(lines, "_ma_target_ref_db_details.is_primary", "YES")
     _append_pair(lines, "_ma_target_ref_db_details.seq_db_align_begin", 1)
     _append_pair(lines, "_ma_target_ref_db_details.seq_db_align_end", plddt.residue_count)
     _append_pair(lines, "_ma_target_ref_db_details.ncbi_taxonomy_id", provenance.taxon_id)
@@ -953,11 +958,6 @@ def render_modelcif(
         lines,
         "_ma_target_ref_db_details.seq_db_sequence_checksum",
         provenance.sequence_crc64,
-    )
-    _append_pair(
-        lines,
-        "_ma_target_ref_db_details.seq_db_checksum_type",
-        "CRC64" if provenance.sequence_crc64 else None,
     )
     lines.append("#")
 
@@ -1007,7 +1007,7 @@ def render_modelcif(
     _append_loop(
         lines,
         [
-            "_ma_software_parameter.id",
+            "_ma_software_parameter.parameter_id",
             "_ma_software_parameter.group_id",
             "_ma_software_parameter.data_type",
             "_ma_software_parameter.name",
@@ -1112,18 +1112,25 @@ def render_modelcif(
         local_rows,
     )
 
+    atom_types = sorted({atom.element for atom in structure.atoms})
+    _append_loop(
+        lines,
+        ["_atom_type.symbol"],
+        [[elem] for elem in atom_types],
+    )
+
     atom_rows = [
         [
             "ATOM",
             atom.serial,
             atom.element,
             atom.atom_name,
-            atom.alt_loc or ".",
+            atom.alt_loc or _CIF_INAPPLICABLE,
             atom.comp_id,
             atom.chain_id,
             1,
             atom.label_seq_id,
-            atom.ins_code or "?",
+            atom.ins_code or None,
             f"{atom.x:.3f}",
             f"{atom.y:.3f}",
             f"{atom.z:.3f}",

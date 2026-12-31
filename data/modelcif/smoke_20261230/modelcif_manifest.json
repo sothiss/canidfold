@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "packaged_at": "2026-12-31T01:00:47.317167Z",
-  "tool_version": "0.1.0",
+  "packaged_at": "2026-12-31T04:09:54.664196Z",
+  "tool_version": "0.2.0",
   "license": "CC-BY-4.0",
   "software_name": "LocalColabFold",
   "software_version": "1.6.3",
@@ -10,16 +10,16 @@
   "run_dir_name": "smoke_20261230",
   "target_count": 2,
   "checksums": {
-    "P49823.cif": "fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534",
-    "P54835.cif": "0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6"
+    "P49823.cif": "61fd12f8acf0ee805bac7fce656acd95b08f728280433b432d3e5ef1880014db",
+    "P54835.cif": "eebecd01a2db9bc7f35fb0cecbabd3bc5c369e31fa6ace87c61d76a7108cffbd"
   },
   "targets": [
     {
       "target": "P49823",
       "entry_id": "CANIDFOLD_P49823",
       "cif_filename": "P49823.cif",
-      "cif_sha256": "fa818fc61480926ff40897c53262810f57272317b270b907c8b3f7c646c64534",
-      "cif_bytes": 520681,
+      "cif_sha256": "61fd12f8acf0ee805bac7fce656acd95b08f728280433b432d3e5ef1880014db",
+      "cif_bytes": 496504,
       "source_pdb_filename": "P49823_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
       "source_pdb_sha256": "fc6a2472bf4638c329e21ad94f81f4dde0ca4742778ef6cb520ab0dbe19e654b",
       "source_scores_filename": "P49823_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
@@ -67,8 +67,8 @@
       "target": "P54835",
       "entry_id": "CANIDFOLD_P54835",
       "cif_filename": "P54835.cif",
-      "cif_sha256": "0d4232df789a87b19bd402b5e732d98df67778f53fdf8064a659667e17a6cab6",
-      "cif_bytes": 606597,
+      "cif_sha256": "eebecd01a2db9bc7f35fb0cecbabd3bc5c369e31fa6ace87c61d76a7108cffbd",
+      "cif_bytes": 578493,
       "source_pdb_filename": "P54835_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb",
       "source_pdb_sha256": "a2fd7c2f692ab41aec500bd8cd5bb5157985398282cc2152a517e6205395a37c",
       "source_scores_filename": "P54835_scores_rank_001_alphafold2_ptm_model_3_seed_000.json",
