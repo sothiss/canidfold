@@ -221,3 +221,18 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 | `data/modelcif/pilot_cohort_v1/modelcif_manifest.json` | 38,127 | `402121f3241bb75014ad8e33097289beb1a59f08a1af7fd06a06d70474cb4dcd` |
 | `dist/modelarchive-bundle/SHA256SUMS.txt` | 2,649 | `6f0076dbdd0fc4eabcbaa4c376639639d8835ebc5803998be7fd04e059261ad7` |
 | `dist/canidfold_modelarchive_v0.2.0.zip` | 2,767,830 | `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3` |
+
+---
+
+## 2026-12-31 — Foldseek Structural-to-Functional Annotation (`v0.2.0`, `22/22` Models)
+
+- **Command:** `uv run canidfold annotate --input data/modelcif/smoke_20261230 --input data/modelcif/pilot_cohort_v1 --out-dir data/annotations --stem v0.2.0_foldseek_pdb100_swissprot --db pdb100 --db afdb_swissprot --top-k 5 --concurrency 2`
+- **Databases & Retention:** `pdb100`, `afdb_swissprot` (`3diaa` mode, `top_k = 5` hits retained per database, `10` hits/target total)
+- **Results:** **`22/22`** `mmcif_ma.dic` ModelCIF structures queried directly with **`0` errors**; **`22/22`** targets matched both `afdb_swissprot` (reviewed Swiss-Prot orthologs, `prob = 1.0`, `q_cov = 94.5%–100.0%`, `E-value = 0.0–1.9e-17`) and `pdb100` (experimental PDB homologs, `prob = 1.0`, `q_cov = 48.7%–100.0%`, `E-value = 4.1e-94–3.3e-08`).
+- **Quality Flag:** `A0A8I3MMS7` (`HSPB1`, mean pLDDT `66.55`) flagged with `low_plddt_warning = True`; remaining `21/22` targets have mean pLDDT `73.29–97.03`.
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/annotations/v0.2.0_foldseek_pdb100_swissprot.jsonl` | 110,163 | `6c017000958f2bb858339a21d90aab34d920e2ab8101e613cab7dd990d0f714d` |
+| `data/annotations/v0.2.0_foldseek_pdb100_swissprot.parquet` | 39,729 | `a7a308c728523a93e3ebfb19a71dec6d5413f89d9d5841cee2618d691b1b942b` |
+| `data/annotations/v0.2.0_foldseek_pdb100_swissprot.meta.json` | 335 | `480dc0f55557b7dc73fd94cbd26985db59fdfb981b638ed93516ba8f32a914c0` |

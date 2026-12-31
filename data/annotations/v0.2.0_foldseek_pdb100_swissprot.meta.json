@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "annotated_at": "2026-12-31T15:34:43.152696Z",
+  "backend": "foldseek_api",
+  "mode": "3diaa",
+  "databases": [
+    "pdb100",
+    "afdb_swissprot"
+  ],
+  "top_k": 5,
+  "input_count": 22,
+  "annotated_count": 22,
+  "error_count": 0,
+  "tool_version": "0.2.0",
+  "license": "CC-BY-4.0"
+}

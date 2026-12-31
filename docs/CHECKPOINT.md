@@ -54,6 +54,7 @@
 - [x] Published `v0.2.0` live on **Zenodo** (version DOI `10.5281/zenodo.25821298`, concept DOI `10.5281/zenodo.25821297`), **Kaggle** (`aliceseverigoncalves/canidfold-canidae-structures`, `16.1 MB` compressed), and **Hugging Face** (`Sothiss/canidfold`, `commit e37648b0ab074da48e84d041b245b134efd6ac19`, `43` files).
 - [x] Synced live Zenodo DOI and Kaggle/HF links into `CITATION.cff`, `.zenodo.json`, `README.md` badges, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (Entry `010`, commit `8e00722`).
 - [x] Fixed 4 official `mmcif_ma.dic` strictness items in `src/canidfold/modelcif_packager.py` (`8230a23`), verified `22/22` zero-error validation via `python-modelcif` + `mmcif_ma.dic`, refreshed Kaggle + Hugging Face (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`), and validated ModelArchive pilot `10.5452/ma-zsjq7` (`P49823`, `8/8` tabs green, zero errors/warnings).
+- [x] Implemented Foldseek Web API structural-to-functional annotation (`src/canidfold/foldseek.py`, `canidfold annotate` CLI, per-database `top_k` retention, `tests/test_foldseek.py`), wired `data/annotations/` into `export-kaggle` / `export-hf`, and annotated all `22/22` `v0.2.0` `mmcif_ma.dic` structures against `pdb100` + `afdb_swissprot` (`0` errors, `22/22` matching both databases).
 
 ### In Progress
 - Awaiting ModelArchive Stage 2 curation review for pilot `ma-zsjq7` (`P49823`) and reply from `help-modelarchive@unibas.ch` on DOI eligibility (Zenodo vs. preprint) and 21-model batch transfer.
@@ -109,7 +110,7 @@
   - `uv run pytest -v`
   - `uv run pytest --cov=canidfold --cov-report=term-missing`
 - **Coverage Metrics (as of 2026-12-31):**
-  - Unit Test Suite: **54/54 passed in `2.14s`** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — `test_triage.py`: 32, `test_modelcif.py`: 12, `test_phase2.py`: 5, `test_dataset_export.py`: 5).
+  - Unit Test Suite: **61/61 passed** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — `test_triage.py`: 32, `test_modelcif.py`: 12, `test_phase2.py`: 5, `test_dataset_export.py`: 6, `test_foldseek.py`: 6).
   - Phase 1 Baseline Statement Coverage (`v0.1.0`, pre-Phase 4): **85% total (`675` statements, `101` missed)**
     - `src/canidfold/__init__.py`: **80%** (`5` stmts, `1` miss)
     - `src/canidfold/afdb.py`: **73%** (`93` stmts, `25` miss)
@@ -149,6 +150,7 @@
 - **2026-12-31 — `v0.2.0` Release Prep & External Bundles Staged:** Bumped version to `0.2.0`, added `.zenodo.json` + `docs/RELEASE_NOTES_v0.2.0.md`, refreshed `README.md`, tagged `v0.2.0` (`0804054`), and staged verified Kaggle, Hugging Face, and ModelArchive bundles under `dist/`.
 - **2026-12-31 — `v0.2.0` Live on Zenodo, Kaggle & Hugging Face:** Minted Zenodo version DOI `10.5281/zenodo.25821298` (concept `10.5281/zenodo.25821297`), published Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`) and Hugging Face (`Sothiss/canidfold`, `43` files), and synced DOI/badges across `CITATION.cff`, `.zenodo.json`, `README.md`, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (`8e00722`).
 - **2026-12-31 — `mmcif_ma.dic` Zero-Error Compliance & ModelArchive Pilot `10.5452/ma-zsjq7`:** Fixed 4 official dictionary items (`8230a23`), verified `22/22` zero-error `python-modelcif` + `mmcif_ma.dic` compliance, refreshed Kaggle + Hugging Face (`fa9f1fe0`), completed Stage 1/2 submission of pilot `ma-zsjq7` (`P49823`, `0` errors/warnings; under curation review; DOI pending publication reference) on ModelArchive (`d71fc38`), and updated `docs/MODELARCHIVE_SUBMISSION.md` for the remaining 21 models.
+- **2026-12-31 — Foldseek Structural-to-Functional Annotation (`canidfold annotate`):** Added async Foldseek Web API client (`src/canidfold/foldseek.py`), Pydantic v2 annotation contracts (`FoldseekHit`, `StructureAnnotation`, `AnnotationRunMetadata`), per-DB `top_k` ranking, and Kaggle/HF export wiring (`annotations/` Parquet + Dataset Card configs); verified `22/22` `v0.2.0` ModelCIF structures against `pdb100` + `afdb_swissprot` (`0` errors, `22/22` hitting both DBs) and logged SHA-256 hashes in `docs/RUN_LOG.md`.
 
 ---
 

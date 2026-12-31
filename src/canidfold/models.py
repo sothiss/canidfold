@@ -395,3 +395,97 @@ class CohortManifest(BaseModel):
                 f"len(entries) ({len(self.entries)})."
             )
         return self
+
+
+class FoldseekHit(BaseModel):
+    """Validated structural homolog hit returned by Foldseek."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    database: str = Field(min_length=1)
+    rank: int = Field(ge=1)
+    target: str = Field(min_length=1)
+    evalue: float | None = None
+    prob: float | None = Field(default=None, ge=0.0, le=1.0)
+    score: float | None = None
+    seq_identity: float | None = None
+    aln_length: int | None = Field(default=None, ge=0)
+    q_start: int | None = Field(default=None, ge=0)
+    q_end: int | None = Field(default=None, ge=0)
+    q_len: int | None = Field(default=None, ge=0)
+    q_cov: float | None = Field(default=None, ge=0.0, le=1.0)
+    t_start: int | None = Field(default=None, ge=0)
+    t_end: int | None = Field(default=None, ge=0)
+    t_len: int | None = Field(default=None, ge=0)
+    t_cov: float | None = Field(default=None, ge=0.0, le=1.0)
+    aln_tmscore: float | None = Field(default=None, ge=0.0, le=1.0)
+    lddt: float | None = Field(default=None, ge=0.0, le=1.0)
+    tax_id: int | None = None
+    tax_name: str | None = None
+    is_high_confidence: bool = False
+
+
+class StructureAnnotation(BaseModel):
+    """Per-structure Foldseek structural-to-functional annotation record."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target: str = Field(min_length=1)
+    accession: str = Field(min_length=1)
+    organism_name: str | None = None
+    taxon_id: int | None = Field(default=None, ge=1)
+    gene_name: str | None = None
+    protein_name: str | None = None
+    reviewed: bool | None = None
+    sequence_version: int | None = Field(default=None, ge=1)
+    sequence_crc64: str | None = None
+    cif_filename: str = Field(min_length=1)
+    cif_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    mean_plddt: float | None = Field(default=None, ge=0.0, le=100.0)
+    low_plddt_warning: bool = False
+    backend: str = "foldseek_api"
+    mode: str = "3diaa"
+    databases: list[str]
+    ticket_id: str | None = None
+    queried_at: datetime
+    hit_count: int = Field(ge=0)
+    top_hit_database: str | None = None
+    top_hit_target: str | None = None
+    top_hit_prob: float | None = None
+    top_hit_evalue: float | None = None
+    top_hit_q_cov: float | None = None
+    top_hit_aln_tmscore: float | None = None
+    hits: list[FoldseekHit] = Field(default_factory=list)
+    error: str | None = None
+
+    @field_validator("queried_at")
+    @classmethod
+    def _ensure_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
+
+class AnnotationRunMetadata(BaseModel):
+    """Run-level provenance metadata written alongside Foldseek annotation bundles."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = "1.0.0"
+    annotated_at: datetime
+    backend: str = "foldseek_api"
+    mode: str = "3diaa"
+    databases: list[str]
+    top_k: int = Field(ge=1)
+    input_count: int = Field(ge=0)
+    annotated_count: int = Field(ge=0)
+    error_count: int = Field(default=0, ge=0)
+    tool_version: str = "0.2.0"
+    license: str = "CC-BY-4.0"
+
+    @field_validator("annotated_at")
+    @classmethod
+    def _ensure_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)

@@ -12,7 +12,7 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from canidfold.cli import app, write_manifest
+from canidfold.cli import app, write_annotations, write_manifest
 from canidfold.dataset_export import (
     BUNDLE_MANIFEST_FILENAME,
     DATASET_METADATA_FILENAME,
@@ -25,16 +25,19 @@ from canidfold.dataset_export import (
     export_kaggle_bundle,
 )
 from canidfold.models import (
+    AnnotationRunMetadata,
     AuditRunMetadata,
     CanidProteinAudit,
     CohortEntry,
     CohortManifest,
     CohortSelectionCriteria,
     ComputeTier,
+    FoldseekHit,
     GapReason,
     ModelCifManifest,
     ModelCifTargetRecord,
     PlddtSummary,
+    StructureAnnotation,
     UniProtTargetProvenance,
 )
 
@@ -433,3 +436,78 @@ def test_export_hard_fails_on_invalid_ids_and_missing_batch(work_dir: Path) -> N
             modelcif_dir=modelcif_dir,
             fasta_dir=fasta_dir,
         )
+
+
+def test_export_includes_annotations_parquet_and_metadata(work_dir: Path) -> None:
+    repo_root, manifests_dir, modelcif_dir, fasta_dir = _create_mock_workspace(work_dir)
+    annotations_dir = repo_root / "data" / "annotations"
+    ann = StructureAnnotation(
+        target="P49823",
+        accession="P49823",
+        organism_name="Canis lupus familiaris",
+        taxon_id=9615,
+        gene_name="PDHA1",
+        cif_filename="P49823.cif",
+        cif_sha256="a" * 64,
+        mean_plddt=94.17,
+        databases=["pdb100", "afdb_swissprot"],
+        queried_at=datetime(2026, 12, 31, 15, 0, tzinfo=UTC),
+        hit_count=1,
+        top_hit_database="afdb_swissprot",
+        top_hit_target="AF-P35486-F1-model_v6",
+        top_hit_prob=1.0,
+        top_hit_evalue=8.8e-76,
+        top_hit_q_cov=1.0,
+        hits=[
+            FoldseekHit(
+                database="afdb_swissprot",
+                rank=1,
+                target="AF-P35486-F1-model_v6",
+                prob=1.0,
+                evalue=8.8e-76,
+                q_cov=1.0,
+                is_high_confidence=True,
+            )
+        ],
+    )
+    ann_meta = AnnotationRunMetadata(
+        annotated_at=datetime(2026, 12, 31, 15, 0, tzinfo=UTC),
+        databases=["pdb100", "afdb_swissprot"],
+        top_k=5,
+        input_count=1,
+        annotated_count=1,
+        error_count=0,
+    )
+    write_annotations([ann], ann_meta, annotations_dir, "v0.2.0_foldseek")
+
+    kaggle_out = work_dir / "kaggle_out"
+    _, k_bundle = export_kaggle_bundle(
+        owner="sothiss",
+        out_dir=kaggle_out,
+        repo_root=repo_root,
+        manifests_dir=manifests_dir,
+        modelcif_dir=modelcif_dir,
+        fasta_dir=fasta_dir,
+        annotations_dir=annotations_dir,
+    )
+    assert k_bundle.annotation_parquet_count == 1
+    assert (kaggle_out / "annotations" / "v0.2.0_foldseek.parquet").is_file()
+    assert (kaggle_out / "annotations" / "v0.2.0_foldseek.meta.json").is_file()
+    assert not (kaggle_out / "annotations" / "v0.2.0_foldseek.jsonl").exists()
+
+    hf_out = work_dir / "hf_out"
+    card_meta, hf_bundle = export_hf_bundle(
+        owner="sothiss",
+        out_dir=hf_out,
+        repo_root=repo_root,
+        manifests_dir=manifests_dir,
+        modelcif_dir=modelcif_dir,
+        fasta_dir=fasta_dir,
+    )
+    assert hf_bundle.annotation_parquet_count == 1
+    assert (hf_out / "annotations" / "v0.2.0_foldseek.parquet").is_file()
+    cfg_names = {cfg.config_name: cfg.data_files for cfg in card_meta.configs}
+    assert "annotations_v0_2_0_foldseek" in cfg_names
+    assert cfg_names["annotations_v0_2_0_foldseek"] == ["annotations/v0.2.0_foldseek.parquet"]
+    readme_text = (hf_out / HF_CARD_FILENAME).read_text(encoding="utf-8")
+    assert "annotations_v0_2_0_foldseek" in readme_text

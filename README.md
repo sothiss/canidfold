@@ -95,6 +95,7 @@ uv run canidfold export-fasta data/manifests/<manifest-file>.parquet --tier loca
 uv run canidfold check-drift --proteome UP000805418 --reviewed-only --limit 50
 uv run canidfold select-cohort --manifest data/manifests/<manifest-a>.parquet --manifest data/manifests/<manifest-b>.parquet --count 20
 uv run canidfold package-modelcif --run-dir runs/pilot_cohort_v1 --out-dir data/modelcif/pilot_cohort_v1 --fasta data/fasta/pilot_cohort_v1.fasta
+uv run canidfold annotate --input data/modelcif/pilot_cohort_v1 --out-dir data/annotations
 uv run canidfold export-kaggle --owner aliceseverigoncalves --out-dir dist/kaggle-export
 uv run canidfold export-hf --owner Sothiss --out-dir dist/hf-export
 ```
@@ -144,12 +145,14 @@ canidfold/
 │   ├── uniprot.py            # Async UniProtKB client with Link-header pagination
 │   ├── afdb.py               # Async AFDB v6 client with bounded concurrency & drift checks
 │   ├── cohort.py             # Deterministic cohort QA, dedupe & stratification
+│   ├── foldseek.py           # Async Foldseek Web API structural-to-functional annotator
 │   ├── modelcif_packager.py  # Offline ModelCIF emitter, provenance & validation
 │   ├── dataset_export.py     # Kaggle & Hugging Face bundle staging & hygiene checks
-│   └── cli.py                # Typer CLI (audit, check-drift, select-cohort, package-modelcif, export-*)
+│   └── cli.py                # Typer CLI (audit, check-drift, select-cohort, package-modelcif, annotate, export-*)
 ├── tests/
 │   ├── test_triage.py        # Deterministic tests pinned to verified Canidae accessions
 │   ├── test_phase2.py        # Offline check-drift & select-cohort tests
+│   ├── test_foldseek.py      # Offline respx Foldseek API & CLI annotation tests
 │   ├── test_modelcif.py      # Offline ModelCIF packaging & validation tests
 │   └── test_dataset_export.py # Offline Kaggle & HF export hygiene tests
 ├── scripts/

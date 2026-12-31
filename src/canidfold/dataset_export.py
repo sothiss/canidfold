@@ -14,7 +14,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from canidfold.models import AuditRunMetadata, CohortManifest, ModelCifManifest
+from canidfold.models import (
+    AnnotationRunMetadata,
+    AuditRunMetadata,
+    CohortManifest,
+    ModelCifManifest,
+)
 
 DEFAULT_TOOL_VERSION = "0.2.0"
 OPEN_DATA_LICENSE = "CC-BY-4.0"
@@ -152,6 +157,7 @@ class DatasetBundleManifest(BaseModel):
     modelcif_batches: list[str] = Field(default_factory=list)
     modelcif_target_count: int = Field(ge=0)
     parquet_count: int = Field(ge=0)
+    annotation_parquet_count: int = Field(default=0, ge=0)
     fasta_count: int = Field(ge=0)
     file_count: int = Field(ge=0)
     total_bytes: int = Field(ge=0)
@@ -186,6 +192,8 @@ class CollectedDatasetInputs:
     root_files: list[Path]
     manifest_files: list[Path]
     parquet_files: list[Path]
+    annotation_files: list[Path]
+    annotation_parquet_files: list[Path]
     fasta_files: list[Path]
     validated_batches: list[tuple[str, Path, list[Path]]]
     uniprot_releases: list[str]
@@ -255,6 +263,7 @@ def _collect_and_validate_inputs(
     manifests_dir: Path,
     modelcif_dir: Path,
     fasta_dir: Path,
+    annotations_dir: Path | None = None,
     batches: Sequence[str] | None,
     include_jsonl: bool,
 ) -> CollectedDatasetInputs:
@@ -288,6 +297,28 @@ def _collect_and_validate_inputs(
                 manifest_files.append(entry)
             elif include_jsonl and entry.suffix.lower() == ".jsonl":
                 manifest_files.append(entry)
+
+    annotation_files: list[Path] = []
+    annotation_parquet_files: list[Path] = []
+    if annotations_dir is not None and annotations_dir.is_dir():
+        for entry in sorted(annotations_dir.iterdir()):
+            if not entry.is_file() or entry.name.endswith(".tmp"):
+                continue
+            if entry.suffix.lower() == ".parquet":
+                annotation_files.append(entry)
+                annotation_parquet_files.append(entry)
+            elif entry.name.endswith(".meta.json"):
+                ann_meta = AnnotationRunMetadata.model_validate_json(
+                    entry.read_text(encoding="utf-8")
+                )
+                if ann_meta.license != OPEN_DATA_LICENSE:
+                    raise DatasetExportError(
+                        f"ADR-001 violation in {entry.name}: expected license "
+                        f"{OPEN_DATA_LICENSE}, got {ann_meta.license!r}."
+                    )
+                annotation_files.append(entry)
+            elif include_jsonl and entry.suffix.lower() == ".jsonl":
+                annotation_files.append(entry)
 
     fasta_files: list[Path] = []
     fasta_by_name: dict[str, Path] = {}
@@ -358,15 +389,17 @@ def _collect_and_validate_inputs(
         validated_batches.append((batch_dir.name, mcif_manifest_path, cif_paths))
         modelcif_target_count += mcif_manifest.target_count
 
-    if not manifest_files and not validated_batches and not fasta_files:
+    if not manifest_files and not annotation_files and not validated_batches and not fasta_files:
         raise DatasetExportError(
-            "No manifests, FASTA files, or ModelCIF batches found to export."
+            "No manifests, annotations, FASTA files, or ModelCIF batches found to export."
         )
 
     return CollectedDatasetInputs(
         root_files=root_files,
         manifest_files=manifest_files,
         parquet_files=parquet_files,
+        annotation_files=annotation_files,
+        annotation_parquet_files=annotation_parquet_files,
         fasta_files=fasta_files,
         validated_batches=validated_batches,
         uniprot_releases=sorted(uniprot_releases),
@@ -411,6 +444,12 @@ def _stage_and_finalize_bundle(
             for src in inputs.manifest_files:
                 shutil.copy2(src, dst_manifests / src.name)
 
+        if inputs.annotation_files:
+            dst_annotations = staging_dir / "annotations"
+            dst_annotations.mkdir(parents=True, exist_ok=True)
+            for src in inputs.annotation_files:
+                shutil.copy2(src, dst_annotations / src.name)
+
         if inputs.fasta_files:
             dst_fasta = staging_dir / "fasta"
             dst_fasta.mkdir(parents=True, exist_ok=True)
@@ -454,6 +493,7 @@ def _stage_and_finalize_bundle(
             modelcif_batches=[name for name, _, _ in inputs.validated_batches],
             modelcif_target_count=inputs.modelcif_target_count,
             parquet_count=len(inputs.parquet_files),
+            annotation_parquet_count=len(inputs.annotation_parquet_files),
             fasta_count=len(inputs.fasta_files),
             file_count=len(bundle_files),
             total_bytes=sum(item.bytes for item in bundle_files),
@@ -516,15 +556,29 @@ def _derive_hf_config_name(parquet_name: str) -> str:
     return sanitized or "default"
 
 
-def _build_hf_configs(parquet_files: Sequence[Path]) -> list[HfDatasetConfig]:
-    grouped: dict[str, list[str]] = defaultdict(list)
+def _build_hf_configs(
+    parquet_files: Sequence[Path],
+    annotation_parquet_files: Sequence[Path] = (),
+) -> list[HfDatasetConfig]:
+    manifest_grouped: dict[str, list[str]] = defaultdict(list)
     for path in sorted(parquet_files, key=lambda p: p.name):
         cfg_name = _derive_hf_config_name(path.name)
-        grouped[cfg_name].append(f"manifests/{path.name}")
-    return [
+        manifest_grouped[cfg_name].append(f"manifests/{path.name}")
+
+    ann_grouped: dict[str, list[str]] = defaultdict(list)
+    for path in sorted(annotation_parquet_files, key=lambda p: p.name):
+        cfg_name = f"annotations_{_derive_hf_config_name(path.name)}"
+        ann_grouped[cfg_name].append(f"annotations/{path.name}")
+
+    configs = [
         HfDatasetConfig(config_name=name, data_files=sorted(paths))
-        for name, paths in sorted(grouped.items())
+        for name, paths in sorted(manifest_grouped.items())
     ]
+    configs.extend(
+        HfDatasetConfig(config_name=name, data_files=sorted(paths))
+        for name, paths in sorted(ann_grouped.items())
+    )
+    return configs
 
 
 def _build_kaggle_description(inputs: CollectedDatasetInputs) -> str:
@@ -546,6 +600,7 @@ def _build_kaggle_description(inputs: CollectedDatasetInputs) -> str:
         [
             f"- UniProt baseline release(s): {releases_str}",
             f"- Staged Parquet manifests: {len(inputs.parquet_files)} | "
+            f"Annotation Parquets: {len(inputs.annotation_parquet_files)} | "
             f"FASTA files: {len(inputs.fasta_files)}",
             f"- Staged ModelCIF batches: {batches_str} "
             f"({inputs.modelcif_target_count} structures)",
@@ -605,6 +660,7 @@ def _render_hf_dataset_card(
             f"- **UniProt Baseline Release(s):** `{releases_str}`",
             f"- **Parquet Manifests:** `{len(inputs.parquet_files)}` "
             f"(`{len(card_meta.configs)}` named config(s))",
+            f"- **Annotation Parquets:** `{len(inputs.annotation_parquet_files)}`",
             f"- **FASTA Files:** `{len(inputs.fasta_files)}`",
             f"- **ModelCIF Batches:** `{batches_str}` "
             f"(`{inputs.modelcif_target_count}` structures)",
@@ -661,6 +717,7 @@ def export_kaggle_bundle(
     manifests_dir: Path = Path("data/manifests"),
     modelcif_dir: Path = Path("data/modelcif"),
     fasta_dir: Path = Path("data/fasta"),
+    annotations_dir: Path | None = None,
     batches: Sequence[str] | None = None,
     title: str = DEFAULT_KAGGLE_TITLE,
     subtitle: str = DEFAULT_KAGGLE_SUBTITLE,
@@ -673,11 +730,15 @@ def export_kaggle_bundle(
     dataset_id = f"{norm_owner}/{norm_slug}"
     _guard_out_dir(out_dir, force=force, sentinel_files=(DATASET_METADATA_FILENAME,))
 
+    resolved_annotations_dir = (
+        annotations_dir if annotations_dir is not None else repo_root / "data" / "annotations"
+    )
     inputs = _collect_and_validate_inputs(
         repo_root=repo_root,
         manifests_dir=manifests_dir,
         modelcif_dir=modelcif_dir,
         fasta_dir=fasta_dir,
+        annotations_dir=resolved_annotations_dir,
         batches=batches,
         include_jsonl=include_jsonl,
     )
@@ -711,6 +772,7 @@ def export_hf_bundle(
     manifests_dir: Path = Path("data/manifests"),
     modelcif_dir: Path = Path("data/modelcif"),
     fasta_dir: Path = Path("data/fasta"),
+    annotations_dir: Path | None = None,
     batches: Sequence[str] | None = None,
     pretty_name: str = DEFAULT_HF_PRETTY_NAME,
     include_jsonl: bool = False,
@@ -725,11 +787,15 @@ def export_hf_bundle(
         sentinel_files=(HF_CARD_FILENAME, BUNDLE_MANIFEST_FILENAME),
     )
 
+    resolved_annotations_dir = (
+        annotations_dir if annotations_dir is not None else repo_root / "data" / "annotations"
+    )
     inputs = _collect_and_validate_inputs(
         repo_root=repo_root,
         manifests_dir=manifests_dir,
         modelcif_dir=modelcif_dir,
         fasta_dir=fasta_dir,
+        annotations_dir=resolved_annotations_dir,
         batches=batches,
         include_jsonl=include_jsonl,
     )
@@ -738,7 +804,7 @@ def export_hf_bundle(
         pretty_name=pretty_name,
         license="cc-by-4.0",
         tags=list(DEFAULT_HF_TAGS),
-        configs=_build_hf_configs(inputs.parquet_files),
+        configs=_build_hf_configs(inputs.parquet_files, inputs.annotation_parquet_files),
     )
     readme_text = _render_hf_dataset_card(card_meta, inputs)
     bundle = _stage_and_finalize_bundle(

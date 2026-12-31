@@ -34,13 +34,23 @@ from canidfold.dataset_export import (
     export_hf_bundle,
     export_kaggle_bundle,
 )
+from canidfold.foldseek import (
+    DEFAULT_DATABASES,
+    annotate_structures,
+    discover_modelcif_targets,
+    validate_databases,
+    validate_mode,
+)
+from canidfold.foldseek import DEFAULT_MAX_CONCURRENCY as FOLDSEEK_DEFAULT_CONCURRENCY
 from canidfold.modelcif_packager import ModelCifPackagingError, package_run_to_modelcif
 from canidfold.models import (
+    AnnotationRunMetadata,
     AuditRunMetadata,
     CanidProteinAudit,
     CohortSelectionCriteria,
     ComputeTier,
     GapReason,
+    StructureAnnotation,
 )
 from canidfold.triage import build_protein_audit
 from canidfold.uniprot import fetch_uniprot_entries
@@ -903,6 +913,14 @@ def export_kaggle(
         Path,
         typer.Option("--fasta-dir", help="Directory containing provenance-pinned .fasta files."),
     ] = Path("data/fasta"),
+    annotations_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--annotations-dir",
+            help="Directory containing Foldseek annotation .parquet/.meta.json files "
+            "(default: <repo-root>/data/annotations).",
+        ),
+    ] = None,
     batch: Annotated[
         list[str] | None,
         typer.Option("--batch", help="Optional ModelCIF batch subdirectory name (repeatable)."),
@@ -934,6 +952,7 @@ def export_kaggle(
             manifests_dir=manifests_dir,
             modelcif_dir=modelcif_dir,
             fasta_dir=fasta_dir,
+            annotations_dir=annotations_dir,
             batches=batch,
             title=title,
             subtitle=subtitle,
@@ -954,6 +973,7 @@ def export_kaggle(
         ", ".join(bundle.uniprot_releases) if bundle.uniprot_releases else "n/a",
     )
     summary.add_row("parquet_files", str(bundle.parquet_count))
+    summary.add_row("annotation_parquets", str(bundle.annotation_parquet_count))
     summary.add_row("fasta_files", str(bundle.fasta_count))
     summary.add_row(
         "modelcif_batches",
@@ -1002,6 +1022,14 @@ def export_hf(
         Path,
         typer.Option("--fasta-dir", help="Directory containing provenance-pinned .fasta files."),
     ] = Path("data/fasta"),
+    annotations_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--annotations-dir",
+            help="Directory containing Foldseek annotation .parquet/.meta.json files "
+            "(default: <repo-root>/data/annotations).",
+        ),
+    ] = None,
     batch: Annotated[
         list[str] | None,
         typer.Option("--batch", help="Optional ModelCIF batch subdirectory name (repeatable)."),
@@ -1029,6 +1057,7 @@ def export_hf(
             manifests_dir=manifests_dir,
             modelcif_dir=modelcif_dir,
             fasta_dir=fasta_dir,
+            annotations_dir=annotations_dir,
             batches=batch,
             pretty_name=pretty_name,
             include_jsonl=include_jsonl,
@@ -1049,6 +1078,7 @@ def export_hf(
     )
     summary.add_row("parquet_configs", str(len(card_meta.configs)))
     summary.add_row("parquet_files", str(bundle.parquet_count))
+    summary.add_row("annotation_parquets", str(bundle.annotation_parquet_count))
     summary.add_row("fasta_files", str(bundle.fasta_count))
     summary.add_row(
         "modelcif_batches",
@@ -1063,3 +1093,235 @@ def export_hf(
         f"[bold]Upload command:[/bold] hf upload {card_meta.repo_id} {out_dir} . "
         "--repo-type dataset"
     )
+
+
+ANNOTATION_PARQUET_SCHEMA = pa.schema(
+    [
+        ("target", pa.string()),
+        ("accession", pa.string()),
+        ("organism_name", pa.string()),
+        ("taxon_id", pa.int64()),
+        ("gene_name", pa.string()),
+        ("protein_name", pa.string()),
+        ("reviewed", pa.bool_()),
+        ("sequence_version", pa.int64()),
+        ("sequence_crc64", pa.string()),
+        ("cif_filename", pa.string()),
+        ("cif_sha256", pa.string()),
+        ("mean_plddt", pa.float64()),
+        ("low_plddt_warning", pa.bool_()),
+        ("backend", pa.string()),
+        ("mode", pa.string()),
+        ("databases", pa.list_(pa.string())),
+        ("ticket_id", pa.string()),
+        ("queried_at", pa.string()),
+        ("hit_count", pa.int64()),
+        ("top_hit_database", pa.string()),
+        ("top_hit_target", pa.string()),
+        ("top_hit_prob", pa.float64()),
+        ("top_hit_evalue", pa.float64()),
+        ("top_hit_q_cov", pa.float64()),
+        ("top_hit_aln_tmscore", pa.float64()),
+        ("hits_json", pa.string()),
+        ("error", pa.string()),
+    ]
+)
+
+
+def _annotations_to_table(
+    records: Sequence[StructureAnnotation],
+    metadata: AnnotationRunMetadata,
+) -> pa.Table:
+    rows: list[dict[str, object]] = []
+    for rec in records:
+        row = rec.model_dump(mode="json")
+        hits_list = row.pop("hits")
+        row["hits_json"] = json.dumps(hits_list)
+        rows.append(row)
+    meta_bytes = metadata.model_dump_json().encode("utf-8")
+    schema = ANNOTATION_PARQUET_SCHEMA.with_metadata({_METADATA_KEY: meta_bytes})
+    if not rows:
+        return pa.Table.from_pylist([], schema=schema)
+    return pa.Table.from_pylist(rows, schema=schema)
+
+
+def write_annotations(
+    records: Sequence[StructureAnnotation],
+    metadata: AnnotationRunMetadata,
+    out_dir: Path,
+    stem: str,
+) -> tuple[Path, Path, Path]:
+    """Atomically write ``.jsonl``, ``.parquet``, and ``.meta.json`` annotation files."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    jsonl_path = out_dir / f"{stem}.jsonl"
+    parquet_path = out_dir / f"{stem}.parquet"
+    meta_path = out_dir / f"{stem}.meta.json"
+
+    jsonl_lines = [rec.model_dump_json() for rec in records]
+    jsonl_content = ("\n".join(jsonl_lines) + "\n") if jsonl_lines else ""
+    _atomic_write_text(jsonl_path, jsonl_content)
+
+    table = _annotations_to_table(records, metadata)
+    _atomic_write_parquet(parquet_path, table)
+
+    _atomic_write_text(meta_path, metadata.model_dump_json(indent=2) + "\n")
+    return jsonl_path, parquet_path, meta_path
+
+
+def _truncate_text(text: str, max_len: int = 44) -> str:
+    if len(text) <= max_len:
+        return text
+    return text[: max_len - 3] + "..."
+
+
+def _render_annotations_table(records: Sequence[StructureAnnotation]) -> None:
+    table = Table(title="Foldseek Structural Annotation Summary")
+    table.add_column("Target", style="cyan")
+    table.add_column("Organism")
+    table.add_column("Gene")
+    table.add_column("Mean pLDDT", justify="right")
+    table.add_column("Top DB")
+    table.add_column("Top Hit")
+    table.add_column("Prob", justify="right")
+    table.add_column("E-value", justify="right")
+    table.add_column("Q-Cov", justify="right")
+    table.add_column("TM-score", justify="right")
+
+    for rec in records:
+        if rec.mean_plddt is None:
+            plddt_str = "n/a"
+        elif rec.low_plddt_warning:
+            plddt_str = f"[yellow]{rec.mean_plddt:.2f} (!)[/yellow]"
+        else:
+            plddt_str = f"{rec.mean_plddt:.2f}"
+
+        if rec.error:
+            top_db = "[red]ERROR[/red]"
+            top_hit = _truncate_text(rec.error, 44)
+        else:
+            top_db = rec.top_hit_database or "-"
+            top_hit = _truncate_text(rec.top_hit_target, 44) if rec.top_hit_target else "no hits"
+
+        prob_str = f"{rec.top_hit_prob:.3f}" if rec.top_hit_prob is not None else "-"
+        eval_str = f"{rec.top_hit_evalue:.2e}" if rec.top_hit_evalue is not None else "-"
+        qcov_str = f"{rec.top_hit_q_cov * 100:.1f}%" if rec.top_hit_q_cov is not None else "-"
+        tm_str = f"{rec.top_hit_aln_tmscore:.3f}" if rec.top_hit_aln_tmscore is not None else "-"
+
+        table.add_row(
+            rec.target,
+            rec.organism_name or "-",
+            rec.gene_name or "-",
+            plddt_str,
+            top_db,
+            top_hit,
+            prob_str,
+            eval_str,
+            qcov_str,
+            tm_str,
+        )
+    console.print(table)
+
+
+@app.command("annotate")
+def annotate(
+    inputs: Annotated[
+        list[Path],
+        typer.Option(
+            "--input",
+            "-i",
+            help="ModelCIF directory, modelcif_manifest.json folder, or .cif/.mmcif/.pdb file.",
+        ),
+    ],
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Output directory for annotation files."),
+    ] = Path("data/annotations"),
+    stem: Annotated[
+        str | None,
+        typer.Option("--stem", help="Optional output filename stem."),
+    ] = None,
+    databases: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--db",
+            help="Foldseek target database (repeatable; default: pdb100, afdb_swissprot).",
+        ),
+    ] = None,
+    mode: Annotated[
+        str,
+        typer.Option("--mode", help="Foldseek search mode: 3diaa or tmalign."),
+    ] = "3diaa",
+    top_k: Annotated[
+        int,
+        typer.Option("--top-k", min=1, max=100, help="Top ranked hits to keep per database."),
+    ] = 10,
+    concurrency: Annotated[
+        int,
+        typer.Option("--concurrency", min=1, max=5, help="Max concurrent Foldseek jobs."),
+    ] = FOLDSEEK_DEFAULT_CONCURRENCY,
+    poll_interval: Annotated[
+        float,
+        typer.Option("--poll-interval", min=0.1, help="Seconds between Foldseek polls."),
+    ] = 3.0,
+    timeout: Annotated[
+        float,
+        typer.Option("--timeout", min=1.0, help="Per-target Foldseek timeout in seconds."),
+    ] = 300.0,
+    raw_dir: Annotated[
+        Path | None,
+        typer.Option("--raw-dir", help="Optional directory to write raw Foldseek JSON responses."),
+    ] = None,
+) -> None:
+    """Query Foldseek Web API with ModelCIF structures to infer structural & functional homologs."""
+    try:
+        selected_dbs = validate_databases(databases if databases else list(DEFAULT_DATABASES))
+        selected_mode = validate_mode(mode)
+        targets = discover_modelcif_targets(inputs)
+    except (FileNotFoundError, ValueError, ValidationError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    console.print(
+        f"Querying Foldseek ({selected_mode}) for {len(targets)} structure(s) "
+        f"against {', '.join(selected_dbs)} (concurrency={concurrency})..."
+    )
+
+    records = asyncio.run(
+        annotate_structures(
+            targets,
+            databases=selected_dbs,
+            mode=selected_mode,
+            top_k=top_k,
+            max_concurrency=concurrency,
+            poll_interval_seconds=poll_interval,
+            timeout_seconds=timeout,
+            raw_dir=raw_dir,
+        )
+    )
+
+    annotated_at = datetime.now(UTC)
+    resolved_stem = stem or f"canidfold_annotations_{annotated_at.strftime('%Y%m%dT%H%M%SZ')}"
+    error_count = sum(1 for rec in records if rec.error is not None)
+    metadata = AnnotationRunMetadata(
+        annotated_at=annotated_at,
+        backend="foldseek_api",
+        mode=selected_mode,
+        databases=selected_dbs,
+        top_k=top_k,
+        input_count=len(targets),
+        annotated_count=len(records) - error_count,
+        error_count=error_count,
+    )
+    jsonl_path, parquet_path, meta_path = write_annotations(
+        records, metadata, out_dir, resolved_stem
+    )
+
+    _render_annotations_table(records)
+    console.print(f"[green]Wrote JSONL:[/green] {jsonl_path}")
+    console.print(f"[green]Wrote Parquet:[/green] {parquet_path}")
+    console.print(f"[green]Wrote Meta:[/green] {meta_path}")
+    if error_count > 0:
+        err_console.print(
+            f"[yellow]Warning:[/yellow] {error_count}/{len(records)} target(s) failed Foldseek "
+            "annotation; inspect `error` field in the output manifest."
+        )

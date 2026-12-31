@@ -23,5 +23,8 @@ Thumbs.db
 data/manifests/*.jsonl
 data/manifests/*.parquet
 data/manifests/*.tmp
+data/annotations/*.jsonl
+data/annotations/*.parquet
+data/annotations/*.tmp
 data/modelcif/**/*.cif
 *.tmp
