@@ -17,36 +17,28 @@ All **22** Canidae ModelCIF structures (`smoke_20261230` [2] + `pilot_cohort_v1`
 
 - **Entry / DOI:** [`10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) (`P49823` / `ODPA_CANLF` / `PDHA1`, 388 aa, 6,034 atoms, chain `A`, `de novo`, mean pLDDT `94.17`, pTM `0.900`)
 - **Server-side validation:** Passed ModelArchive's automated ModelCIF validator with **zero errors and zero warnings** (`1 peptide, 1 chain, 6034 atoms, 0 HETATMs`).
-- **Draft state:** All 8/8 section tabs green/checked (`Release immediately`, `Abstract*` + `p49823_plddt.png` overview image).
+- **Submission status:** **Stage 1 of 2 completed** (confirmed via `help-modelarchive@unibas.ch`; all `8/8` tabs green/checked, `Release immediately`, `Abstract*` + `p49823_plddt.png` overview image). Queued for ModelArchive Stage 2 curation review.
+- **DOI registration note:** Accepted entries are publicly visible at `https://modelarchive.org/doi/10.5452/ma-zsjq7`, but formal DOI registration requires emailing an accompanying publication reference to `help-modelarchive@unibas.ch`.
 
-## Option A — Batch Model Set Coordination Email (Remaining 21 Models)
+## Option A — Thread Reply (DOI Eligibility & Remaining 21-Model Batch)
 
-ModelArchive recommends emailing **`help-modelarchive@unibas.ch`** in advance for batch ModelCIF sets so the curation team can assign a unified accession prefix (for example `ma-canid-...`):
+Reply directly on the `ma-zsjq7` confirmation thread at **`help-modelarchive@unibas.ch`** to clarify Zenodo vs. preprint eligibility for DOI registration and coordinate batch transfer/prefix assignment for the remaining 21 models:
 
 > **To:** `help-modelarchive@unibas.ch`  
-> **Subject:** Batch ModelCIF deposition request — `canidfold v0.2.0` (remaining 21 Canidae open-weight models, pilot `10.5452/ma-zsjq7`)  
+> **Subject:** Re: Project ma-zsjq7 — accompanying release DOI & 21-model batch deposition (`canidfold v0.2.0`)  
 >
-> Hello ModelArchive Team,
+> Dear ModelArchive Team,
 >
-> I have prepared and validated a pilot entry (`10.5452/ma-zsjq7`, UniProtKB `P49823` / `PDHA1`, 388 aa, zero validator errors/warnings) and would like to coordinate a batch ModelCIF deposition for the remaining **21** models in **`canidfold v0.2.0`**, an open-science structural dataset covering UniProtKB Canidae (`NCBI taxonomy_id:9608`) gaps missing from AlphaFold DB v6:
+> Thank you for the Stage 1 confirmation for `ma-zsjq7` (`P49823` / `PDHA1`).
 >
-> - **Remaining models (21):** `P54835` (`smoke_20261230`, Swiss-Prot reviewed *Canis lupus familiaris*, 450 aa) plus all 20 targets from `pilot_cohort_v1` (10 *Canis lupus familiaris* + 10 *Vulpes vulpes*, 205–617 aa).
-> - **Pilot reference:** `https://modelarchive.org/doi/10.5452/ma-zsjq7` (`P49823`, already validated via ModelArchive's web portal).
-> - **Format & validation:** ModelCIF (`.cif`), passing `python-modelcif` (`modelcif.reader.read`) and official `mmcif_ma.dic` validation (`ihm.dictionary.validate`) with zero errors across all 22/22 files.
-> - **Open-weight engine & provenance:** LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`), `alphafold2_ptm`, `5` models, `3` recycles, `--templates`, `--max-msa 256:512`, GPU AMBER relaxation on rank-1 (`_ma_target_ref_db_details` includes UniProt `2026_04` accession, taxon ID, gene name, `seq_db_sequence_version_date`, and CRC64 checksum). No AlphaFold Server / AlphaFold 3 outputs are included.
-> - **Data license:** CC BY 4.0 (`DATA_LICENSE`).
-> - **Author / ORCID:** Alice Severi Gonçalves (`https://orcid.org/0009-0003-0048-8982`).
-> - **Archival & companion links:**
->   - Zenodo DOI (`v0.2.0`): `https://doi.org/10.5281/zenodo.25821298` (concept: `https://doi.org/10.5281/zenodo.25821297`)
->   - GitHub repository: `https://github.com/sothiss/canidfold`
->   - Hugging Face dataset: `https://huggingface.co/datasets/Sothiss/canidfold`
->   - Kaggle dataset: `https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures`
-> - **Deposition archive (all 22 files + metadata):** `canidfold_modelarchive_v0.2.0.zip` (`2,767,830` bytes, SHA-256 `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3`), containing all 22 `.cif` files, `modelarchive_deposition_table.csv`, `DATA_LICENSE`, `CITATION.cff`, and `SHA256SUMS.txt`.
+> 1. **Accompanying reference / DOI registration:** This model is part of the open-science dataset `canidfold v0.2.0`, archived on Zenodo at `https://doi.org/10.5281/zenodo.25821298` (concept DOI `https://doi.org/10.5281/zenodo.25821297`; source repository `https://github.com/sothiss/canidfold`). Could you confirm whether a Zenodo dataset/software DOI qualifies for ModelArchive DOI registration, or if a preprint (e.g., bioRxiv) / journal manuscript is required? If a preprint is needed, I will email that citation as soon as it is posted.
+> 2. **Batch deposition of the remaining 21 models:** `ma-zsjq7` is the pilot entry for a 22-structure set covering UniProtKB Canidae (`NCBI taxonomy_id:9608`) gaps missing from AlphaFold DB v6 (remaining 21 models: `P54835` plus 20 targets from `pilot_cohort_v1` across *Canis lupus familiaris* and *Vulpes vulpes*, 205–617 aa). All 22 `.cif` files pass `python-modelcif` and official `mmcif_ma.dic` validation (`ihm.dictionary.validate`) with zero errors, use open-weight LocalColabFold `1.6.3` (`alphafold2_ptm`, GPU AMBER relaxation), and are released under CC BY 4.0. I have a single archive ready (`canidfold_modelarchive_v0.2.0.zip`, `2,767,830` bytes, SHA-256 `8644c64aaf721c4585f22d581fb51b83e46abde4cf92f7611fbb85e8c8a7efb3`).
 >
-> Could you please advise on the preferred transfer method and accession prefix for registering the remaining 21 models?
+> Please let me know the preferred transfer method (and whether a unified accession prefix is appropriate) for submitting the remaining 21 models once `ma-zsjq7` passes review.
 >
 > Best regards,  
-> Alice Severi Gonçalves
+> Alice Severi Gonçalves  
+> ORCID: `https://orcid.org/0009-0003-0048-8982`
 
 ## Option B — Direct Web Portal Test Deposition
 
@@ -58,6 +50,8 @@ To test-deposit a single representative model first at https://modelarchive.org/
    - `dist/modelarchive-bundle/structures/pilot_cohort_v1/A0A8I3MUB7.cif` (`WDR1`, 606 aa, mean pLDDT `97.03`, pTM `0.930`).
 3. Confirm license `CC BY 4.0`, attach Zenodo DOI `10.5281/zenodo.25821298`, and verify ModelArchive's automated validator accepts all metadata fields.
 
-## Note on Earlier `v0.2.0` Exports
+## Mirror Sync Status
 
-The `mmcif_ma.dic` strictness fixes updated the serialized `.cif` files (coordinates, sequences, pLDDT/pTM values, and provenance data are unchanged; only schema keywords `_ma_software_parameter.parameter_id`, `_atom_type.symbol`, `_ma_target_ref_db_details.is_primary`, and unquoted `?`/`.` tokens changed). If you'd like Kaggle and Hugging Face mirrors to match the `mmcif_ma.dic`-strict `.cif` bytes, re-run `export-kaggle` / `export-hf` and push a dataset version update.
+Both public mirrors have already been refreshed to match the `mmcif_ma.dic`-strict `.cif` files (commit `8230a23`):
+- **Kaggle:** `aliceseverigoncalves/canidfold-canidae-structures` (`41` files, `.parquet` preserved with `-t`).
+- **Hugging Face:** `Sothiss/canidfold` (commit `fa9f1fe0dc9e14f922352716ce77ab4265b367c6`, `41` files).

@@ -213,7 +213,7 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 - **Mirror Refreshes:**
   - **Kaggle:** Updated `aliceseverigoncalves/canidfold-canidae-structures` (`41` files, `24,628,916` B staged, `.parquet` preserved with `-t`).
   - **Hugging Face:** Updated `Sothiss/canidfold` (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`, `41` files, `24,630,735` B staged).
-- **ModelArchive Pilot Entry:** [`10.5452/ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) (`P49823` / `ODPA_CANLF` / `PDHA1`, `388 aa`, `6,034` atoms, chain `A`, `de novo`, mean pLDDT `94.17`, pTM `0.900`; server validator passed with `0` errors / `0` warnings; all `8/8` tabs green/checked).
+- **ModelArchive Pilot Entry:** [`ma-zsjq7`](https://modelarchive.org/doi/10.5452/ma-zsjq7) (`P49823` / `ODPA_CANLF` / `PDHA1`, `388 aa`, `6,034` atoms, chain `A`, `de novo`, mean pLDDT `94.17`, pTM `0.900`; server validator passed with `0` errors / `0` warnings; all `8/8` tabs green/checked). Stage 1 of 2 submission confirmed by `help-modelarchive@unibas.ch`, queued for Stage 2 curation review; formal DOI `10.5452/ma-zsjq7` registration pending accompanying publication reference.
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
