@@ -4,6 +4,14 @@ title: "canidfold: Deterministic structural biology gap auditor and ModelCIF pre
 type: software
 version: "0.2.0"
 date-released: "2026-12-31"
+doi: "10.5281/zenodo.25821298"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25821298"
+    description: "Zenodo version DOI for canidfold v0.2.0"
+  - type: doi
+    value: "10.5281/zenodo.25821297"
+    description: "Zenodo concept DOI representing all versions of canidfold"
 license: MIT
 repository-code: "https://github.com/sothiss/canidfold"
 url: "https://github.com/sothiss/canidfold"

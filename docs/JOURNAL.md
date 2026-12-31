@@ -100,3 +100,14 @@ Copy the template below to the bottom of this file, increment the three-digit en
   - ModelArchive (`dist/modelarchive-bundle`): `26` files (`22` verified `.cif` + `DATA_LICENSE` + `CITATION.cff` + `modelarchive_deposition_table.csv` + `SHA256SUMS.txt`), `11,852,872` bytes (`SHA256SUMS.txt` SHA-256: `ad21b24c2b3f08830695da1ad8e441357ec00391450e77500465886d09028f02`).
 - **Evidence & Artifacts:** [RELEASE_NOTES_v0.2.0.md](RELEASE_NOTES_v0.2.0.md), [`.zenodo.json`](../.zenodo.json), [`../CITATION.cff`](../CITATION.cff), [`../README.md`](../README.md).
 - **Decisions / Next:** Ready for review and approval to commit, tag annotated `v0.2.0`, push to GitHub, and execute external uploads to Kaggle, Hugging Face, Zenodo, and ModelArchive.
+
+---
+
+## Entry 010 — 2026-12-31: `v0.2.0` Live on Zenodo, Kaggle & Hugging Face
+- **Phase / Scope:** Phase 4 — Public release publication (`v0.2.0`, commit `0804054`)
+- **Summary:** Published `canidfold v0.2.0` publicly across three permanent/open repositories (all `CC-BY-4.0` data, `MIT` code, `22` validated ModelCIF structures across `smoke_20261230` and `pilot_cohort_v1`, UniProt `2026_04`):
+  - **Zenodo:** GitHub Release on `v0.2.0` minted version DOI `10.5281/zenodo.25821298` (record `25821298`) and concept DOI `10.5281/zenodo.25821297`.
+  - **Kaggle:** `aliceseverigoncalves/canidfold-canidae-structures` (`16,146,543` bytes compressed, `.parquet` preserved with `-t`).
+  - **Hugging Face:** `Sothiss/canidfold` (exact-case namespace, commit `e37648b0ab074da48e84d041b245b134efd6ac19`, `43` verified remote files).
+- **Evidence & Artifacts:** [RUN_LOG.md](RUN_LOG.md), [`../CITATION.cff`](../CITATION.cff) (DOI + concept DOI), [`.zenodo.json`](../.zenodo.json) (exact-case HF URL), [`../README.md`](../README.md) (DOI, HF, and Kaggle badges).
+- **Decisions / Next:** Only ModelArchive web deposition (`dist/modelarchive-bundle`, `22` `.cif` structures, `SHA256SUMS.txt` verified) remains from Phase 4, alongside expanded TrEMBL drift auditing (`canidfold check-drift`) and `pilot_cohort_v2`.

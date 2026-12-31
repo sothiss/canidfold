@@ -5,6 +5,9 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25821298.svg)](https://doi.org/10.5281/zenodo.25821298)
+[![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-Sothiss%2Fcanidfold-yellow.svg)](https://huggingface.co/datasets/Sothiss/canidfold)
+[![Kaggle Dataset](https://img.shields.io/badge/Kaggle-canidfold--canidae--structures-20BEFF.svg)](https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sothiss/canidfold/blob/main/notebooks/explore_canidfold.ipynb)
 
 `canidfold` audits live UniProtKB proteomes across domestic dogs and wild canids against the AlphaFold Protein Structure Database (AFDB v6), classifies every missing or drifted sequence by root cause, and triages validated targets for reproducible structure prediction and **ModelArchive / 3D-Beacons** deposition.
@@ -93,7 +96,7 @@ uv run canidfold check-drift --proteome UP000805418 --reviewed-only --limit 50
 uv run canidfold select-cohort --manifest data/manifests/<manifest-a>.parquet --manifest data/manifests/<manifest-b>.parquet --count 20
 uv run canidfold package-modelcif --run-dir runs/pilot_cohort_v1 --out-dir data/modelcif/pilot_cohort_v1 --fasta data/fasta/pilot_cohort_v1.fasta
 uv run canidfold export-kaggle --owner aliceseverigoncalves --out-dir dist/kaggle-export
-uv run canidfold export-hf --owner sothiss --out-dir dist/hf-export
+uv run canidfold export-hf --owner Sothiss --out-dir dist/hf-export
 ```
 
 ### 5. Run Tests & Linting
@@ -121,7 +124,7 @@ To keep all outputs eligible for public federation via **ModelArchive** and the 
 * [x] **Phase 1 - Deterministic Gap Auditor CLI:** Paginated async UniProtKB + AFDB v6 clients, Pydantic v2 triage engine, atomic JSONL/Parquet manifests, and `respx` unit test suite.
 * [x] **Phase 2 - Sequence QA, Drift Check & Pilot Cohort Selection:** `check-drift` (live `0/50` drift on Dog Swiss-Prot `UP000805418`), `select-cohort` QA/dedupe/stratification CLI, and balanced 20-target `pilot_cohort_v1` (`10` Dog + `10` Red Fox, `205-617` aa).
 * [x] **Phase 3 - Local Structure Prediction (WSL2 / RTX 3060 12GB):** `ADR-005` pinned-VRAM runner (`scripts/fold_batch.sh`, `kalign </dev/null` fix), `22/22` AMBER-relaxed rank-1 structures across `smoke_20261230` (`2`) and `pilot_cohort_v1` (`20`, `1h49m14s`, mean pLDDT `81.94`).
-* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `package-modelcif` + `export-kaggle` / `export-hf` + `.zenodo.json` complete (`v0.2.0` bundles staged); external upload to **Kaggle**, **Hugging Face**, **ModelArchive** (3D-Beacons), and **Zenodo** DOI minting queued.
+* [ ] **Phase 4 - ModelCIF Packaging & Open Release:** `package-modelcif` + `export-kaggle` / `export-hf` + `.zenodo.json` complete; `v0.2.0` live on **Zenodo** ([`10.5281/zenodo.25821298`](https://doi.org/10.5281/zenodo.25821298)), **Kaggle** ([dataset](https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures)), and **Hugging Face** ([dataset](https://huggingface.co/datasets/Sothiss/canidfold)); **ModelArchive** (3D-Beacons) deposition remaining.
 
 ---
 

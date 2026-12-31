@@ -188,3 +188,18 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 | `A0ABM4ZIA4` (`DYRK2`, 9627) | `601 aa` | `A0ABM4ZIA4\|9627\|1\|1D3B8C80AA941674` | `2` | `74.60` | `0.670` | `62.9%` | `64.2%` | `32.8%` | `high_disorder` | `411d67a0844c528229baa3b20924e97848a8b16c2ec6f795ba3d88ecd9640e3b` | `13d23d76102d629bfb2d537ed35e395a6286791e2c9af687861569b24870b207` |
 | `A0ABM5A5Y1` (`NME3`, 9627) | `205 aa` | `A0ABM5A5Y1\|9627\|1\|DCA15092E1165EDD` | `1` | `83.98` | `0.750` | `68.8%` | `72.2%` | `12.2%` | none | `9af51965d43e22e28bbde728d8175e639385dc4106d82ccd7ee4674dd79f350e` | `96b8f6510569f9635d1981d8084ad261bfb7b57f66849876213e2fde44708739` |
 | `A0ABM5ATK4` (`ENTPD5`, 9627) | `417 aa` | `A0ABM5ATK4\|9627\|1\|A6D31513824D2544` | `3` | `78.40` | `0.760` | `50.8%` | `74.8%` | `17.0%` | none | `028ec30b341c8bc4f36c43ee258259b20e817c1c8f80008c6ab88bba373ccf90` | `8cb05ea6e31c77d84e3de798c60d173a547a3df916567158bd0d79c486c307e9` |
+
+---
+
+## 2026-12-31 — `v0.2.0` Open-Science Publication (Zenodo, Kaggle, Hugging Face)
+
+- **GitHub Release / Tag:** `v0.2.0` (`0804054` — `chore(release): prepare v0.2.0 with .zenodo.json, release notes, and export metadata`)
+- **UniProt Baseline:** `2026_04` · **License:** `MIT` (code) / `CC-BY-4.0` (data & ModelCIF structures)
+
+| Platform | Live URL / Identifier | Release Details & Bundle SHA-256 |
+|---|---|---|
+| **Zenodo (version `0.2.0`)** | https://doi.org/10.5281/zenodo.25821298 | Record `25821298` (`https://zenodo.org/records/25821298`), minted via GitHub Release on `v0.2.0` |
+| **Zenodo (concept, all versions)** | https://doi.org/10.5281/zenodo.25821297 | Concept record `25821297` |
+| **Kaggle** | https://www.kaggle.com/datasets/aliceseverigoncalves/canidfold-canidae-structures | `41` files (`25,176,174` B staged / `16,146,543` B compressed), `bundle_manifest.json` SHA-256 `da7763343532a87536db9801ca27b17f87e241c02fe0a922afbe3ef863425de2` |
+| **Hugging Face** | https://huggingface.co/datasets/Sothiss/canidfold | Commit `e37648b0ab074da48e84d041b245b134efd6ac19`, `43` remote files (`25,177,993` B staged), `bundle_manifest.json` SHA-256 `80debc7a7cf54afcd1b0fc478092cc051e176b313299fbd240695da8ce4dafdd` |
+| **ModelArchive** | *pending web deposition* | Staged locally (`26` files, `22` `.cif`, `11,852,872` B), `SHA256SUMS.txt` SHA-256 `ad21b24c2b3f08830695da1ad8e441357ec00391450e77500465886d09028f02` |
