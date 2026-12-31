@@ -277,6 +277,8 @@ def select_pilot_cohort(
             continue
         if criteria.exclude_uncharacterized and is_uncharacterized_name(rec.protein_name):
             continue
+        if criteria.uncharacterized_only and not is_uncharacterized_name(rec.protein_name):
+            continue
         if criteria.exclude_loc_genes and is_loc_gene(rec.gene_name):
             continue
         qa_passed[acc] = (rec, source_name)

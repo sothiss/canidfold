@@ -7,6 +7,7 @@ import json
 import logging
 import math
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -1524,7 +1525,7 @@ def package_run_to_modelcif(
     *,
     run_dir: Path,
     out_dir: Path,
-    manifest_path: Path | None = None,
+    manifest_path: Path | Sequence[Path] | None = None,
     fasta_path: Path | None = None,
     software_version: str | None = None,
     software_commit: str | None = None,
@@ -1549,7 +1550,27 @@ def package_run_to_modelcif(
     manifest_map: dict[str, CanidProteinAudit] = {}
     manifest_meta: AuditRunMetadata | None = None
     if manifest_path is not None:
-        manifest_map, manifest_meta = load_audit_manifest_map(manifest_path)
+        manifest_paths = (
+            [manifest_path] if isinstance(manifest_path, Path) else list(manifest_path)
+        )
+        for mpath in manifest_paths:
+            loaded_map, loaded_meta = load_audit_manifest_map(mpath)
+            if manifest_meta is None and loaded_meta is not None:
+                manifest_meta = loaded_meta
+            for acc, rec in loaded_map.items():
+                if acc in manifest_map:
+                    existing = manifest_map[acc]
+                    if (
+                        existing.sequence != rec.sequence
+                        or existing.sequence_crc64 != rec.sequence_crc64
+                    ):
+                        raise ModelCifPackagingError(
+                            f"Conflicting sequence/CRC64 for {acc} across manifests."
+                        )
+                    if rec.audited_at > existing.audited_at:
+                        manifest_map[acc] = rec
+                else:
+                    manifest_map[acc] = rec
 
     cfg_version, cfg_commit, cfg_model_type = detect_colabfold_run_metadata(run_dir)
     resolved_version = software_version or cfg_version or DEFAULT_SOFTWARE_VERSION

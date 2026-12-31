@@ -9,8 +9,8 @@
 
 ## 1. Active Context
 
-- **Current Focus:** All `22/22` ModelCIF structures pass official `python-modelcif` + `mmcif_ma.dic` with zero errors (`8230a23`), Kaggle/HF mirrors refreshed, and ModelArchive pilot `ma-zsjq7` (`P49823`) completed Stage 1 of 2 submission (under curation review; DOI `10.5452/ma-zsjq7` registration pending accompanying publication). Combined reply template for DOI eligibility and the remaining 21 models is in `docs/MODELARCHIVE_SUBMISSION.md`.
-- **Working Branch / Scope:** `main` (`d71fc38`, following `8230a23`, `8e00722`, `0804054` / tag `v0.2.0`). Core CLI scope covers CPU-only auditing, drift verification, cohort curation, FASTA export, offline ModelCIF packaging, and Kaggle/HF bundle export; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
+- **Current Focus:** Closed the Foldseek structure-to-function loop across both `v0.2.0` (`22/22` structures) and `pilot_cohort_v2` (`16/16` uncharacterized Dog + Red Fox TrEMBL targets, `38` total validated `mmcif_ma.dic` ModelCIF structures ready for `v0.3.0`). ModelArchive pilot `ma-zsjq7` (`P49823`) remains under Stage 2 curation review; combined reply template is in `docs/MODELARCHIVE_SUBMISSION.md`.
+- **Working Branch / Scope:** `main` (`fbaca15` + `pilot_cohort_v2` additions). Core CLI now includes `audit` (with `--uncharacterized-only`), `check-drift`, `select-cohort` (with `--uncharacterized-only`), `export-fasta`, `package-modelcif` (repeatable `--manifest`), `annotate` (Foldseek Web API), and `export-kaggle`/`export-hf` (staging `annotations/` Parquets).
 - **Active Hypotheses / Open Questions:**
   - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
   - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
@@ -55,14 +55,15 @@
 - [x] Synced live Zenodo DOI and Kaggle/HF links into `CITATION.cff`, `.zenodo.json`, `README.md` badges, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (Entry `010`, commit `8e00722`).
 - [x] Fixed 4 official `mmcif_ma.dic` strictness items in `src/canidfold/modelcif_packager.py` (`8230a23`), verified `22/22` zero-error validation via `python-modelcif` + `mmcif_ma.dic`, refreshed Kaggle + Hugging Face (`commit fa9f1fe0dc9e14f922352716ce77ab4265b367c6`), and validated ModelArchive pilot `10.5452/ma-zsjq7` (`P49823`, `8/8` tabs green, zero errors/warnings).
 - [x] Implemented Foldseek Web API structural-to-functional annotation (`src/canidfold/foldseek.py`, `canidfold annotate` CLI, per-database `top_k` retention, `tests/test_foldseek.py`), wired `data/annotations/` into `export-kaggle` / `export-hf`, and annotated all `22/22` `v0.2.0` `mmcif_ma.dic` structures against `pdb100` + `afdb_swissprot` (`0` errors, `22/22` matching both databases).
+- [x] Added `--uncharacterized-only` to `audit` & `select-cohort` + repeatable `--manifest` merging to `package-modelcif`, audited Red Fox uncharacterized targets (`UP001652641`, `50/50` clean `local_rtx_3060`), curated & folded `pilot_cohort_v2` (`16/16` AMBER-relaxed in `2h24m59s`, `0` errors), packaged `16/16` `mmcif_ma.dic` ModelCIFs, and ran Foldseek (`4` high-confidence `prob=1.0` rescues including twilight-zone `A0A8I3PV29` → TSPY4/SET at `39.7%` seq id, `1` suggestive `prob=0.837`, `11` dark/disordered).
 
 ### In Progress
 - Awaiting ModelArchive Stage 2 curation review for pilot `ma-zsjq7` (`P49823`) and reply from `help-modelarchive@unibas.ch` on DOI eligibility (Zenodo vs. preprint) and 21-model batch transfer.
 
 ### Next Up (Prioritized)
-1. **ModelArchive Thread Reply & 21-Model Batch:** Reply to `help-modelarchive@unibas.ch` on the `ma-zsjq7` thread (template in `docs/MODELARCHIVE_SUBMISSION.md`) to clarify Zenodo vs. preprint DOI eligibility and coordinate batch transfer of the remaining 21 models (`dist/canidfold_modelarchive_v0.2.0.zip`).
-2. **Expanded TrEMBL Drift Audit:** Run `canidfold check-drift` across unreviewed Canidae entries with `database:alphafolddb`.
-3. **Next Cohort Batch:** Curate and fold `pilot_cohort_v2` (e.g., expanding Red Fox / Dog coverage or `851–1000 aa` caution tier).
+1. **Commit `pilot_cohort_v2` & Publish `v0.3.0` Mirrors:** Commit `pilot_cohort_v2` provenance/docs + repeatable `--manifest` fix, and upload refreshed `dist/kaggle-export` + `dist/hf-export` (`38` ModelCIFs + `2` Foldseek annotation Parquets).
+2. **ModelArchive Thread Reply & Batch Deposition:** Reply to `help-modelarchive@unibas.ch` on the `ma-zsjq7` thread (template in `docs/MODELARCHIVE_SUBMISSION.md`) to clarify Zenodo vs. preprint DOI eligibility and coordinate batch transfer of the remaining models.
+3. **Expanded TrEMBL Drift Audit (`Debt-04`):** Run `canidfold check-drift` across unreviewed Canidae entries with `database:alphafolddb`.
 
 ### Blockers & Technical Debt
 - **Debt-04:** Expanded live `check-drift` scan over unreviewed TrEMBL Canidae entries (`database:alphafolddb`) has not yet been executed (Swiss-Prot 50-entry smoke check passed with `0.00%` drift).
@@ -110,7 +111,7 @@
   - `uv run pytest -v`
   - `uv run pytest --cov=canidfold --cov-report=term-missing`
 - **Coverage Metrics (as of 2026-12-31):**
-  - Unit Test Suite: **61/61 passed** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — `test_triage.py`: 32, `test_modelcif.py`: 12, `test_phase2.py`: 5, `test_dataset_export.py`: 6, `test_foldseek.py`: 6).
+  - Unit Test Suite: **62/62 passed** (`Python 3.12.13`, `pytest 9.2.0`, `respx 0.23.1` — `test_triage.py`: 32, `test_modelcif.py`: 12, `test_phase2.py`: 6, `test_dataset_export.py`: 6, `test_foldseek.py`: 6).
   - Phase 1 Baseline Statement Coverage (`v0.1.0`, pre-Phase 4): **85% total (`675` statements, `101` missed)**
     - `src/canidfold/__init__.py`: **80%** (`5` stmts, `1` miss)
     - `src/canidfold/afdb.py`: **73%** (`93` stmts, `25` miss)
@@ -136,6 +137,7 @@
     - `P49823` pinned VRAM (`ADR-005`, `256:512`): `6.2 GB` VRAM / `0.7 GB` Shared, Model 1 `85.5s`, Model 2 `34.9s` (**`68x` speedup**), full 5-model + GPU AMBER wall time **`4m26s`** (mean pLDDT `94.17`, pTM `0.900`).
     - `P54835` (`450 aa`) pinned VRAM (`ADR-005`, `256:512`): Rank 1 `model_3` AMBER-relaxed, mean pLDDT `85.26`, pTM `0.790` (`>=90`: `63.6%`, `>=70`: `89.6%`, `<50`: `9.8%`).
   - Live `pilot_cohort_v1` Batch (`20/20` targets, `205–617 aa`, LocalColabFold `1.6.3`, `ADR-005`, `</dev/null`): **`1h49m14s`**, `0` errors, mean-of-means pLDDT `81.94` (`66.55–97.03`), mean pTM `0.748`, `2` expected disorder flags (`HSPB1`, `DYRK2`); packaged into `20` validated ModelCIF files (`10,709,836` bytes total, `data/modelcif/pilot_cohort_v1/modelcif_manifest.json`).
+  - Live `pilot_cohort_v2` Uncharacterized Batch (`16/16` targets, `63–640 aa`, LocalColabFold `1.6.3`, `ADR-005`): **`2h24m59s`**, `0` errors, packaged into `16` validated ModelCIF files (`data/modelcif/pilot_cohort_v2/modelcif_manifest.json`, `31,958` B); Foldseek `pdb100` + `afdb_swissprot` (`26s`, `0` errors) yielded `4` `prob=1.0` functional discoveries (`A0A8I3PV29` TSPY4/SET, `A0A8I3S210` Beta-defensin 130, `A0ABM5AVS3` & `A0ABM5B7N4` ZNF211), `1` suggestive match (`A0A8I3PNV0` Beta-defensin 33 `prob=0.837`), and `11` disordered/dark proteome entries.
 
 ---
 
@@ -151,6 +153,7 @@
 - **2026-12-31 — `v0.2.0` Live on Zenodo, Kaggle & Hugging Face:** Minted Zenodo version DOI `10.5281/zenodo.25821298` (concept `10.5281/zenodo.25821297`), published Kaggle (`aliceseverigoncalves/canidfold-canidae-structures`) and Hugging Face (`Sothiss/canidfold`, `43` files), and synced DOI/badges across `CITATION.cff`, `.zenodo.json`, `README.md`, `docs/RUN_LOG.md`, and `docs/JOURNAL.md` (`8e00722`).
 - **2026-12-31 — `mmcif_ma.dic` Zero-Error Compliance & ModelArchive Pilot `10.5452/ma-zsjq7`:** Fixed 4 official dictionary items (`8230a23`), verified `22/22` zero-error `python-modelcif` + `mmcif_ma.dic` compliance, refreshed Kaggle + Hugging Face (`fa9f1fe0`), completed Stage 1/2 submission of pilot `ma-zsjq7` (`P49823`, `0` errors/warnings; under curation review; DOI pending publication reference) on ModelArchive (`d71fc38`), and updated `docs/MODELARCHIVE_SUBMISSION.md` for the remaining 21 models.
 - **2026-12-31 — Foldseek Structural-to-Functional Annotation (`canidfold annotate`):** Added async Foldseek Web API client (`src/canidfold/foldseek.py`), Pydantic v2 annotation contracts (`FoldseekHit`, `StructureAnnotation`, `AnnotationRunMetadata`), per-DB `top_k` ranking, and Kaggle/HF export wiring (`annotations/` Parquet + Dataset Card configs); verified `22/22` `v0.2.0` ModelCIF structures against `pdb100` + `afdb_swissprot` (`0` errors, `22/22` hitting both DBs) and logged SHA-256 hashes in `docs/RUN_LOG.md`.
+- **2026-12-31 — `pilot_cohort_v2` Uncharacterized Canidae Discovery (`16/16`):** Added `--uncharacterized-only` to `audit` and `select-cohort` plus repeatable `--manifest` merging to `package-modelcif`; audited Red Fox uncharacterized targets (`UP001652641`, `50/50` `local_rtx_3060`), folded `16/16` uncharacterized Dog/Red Fox TrEMBL targets (`2h24m59s`, `0` errors), packaged `16` `mmcif_ma.dic` ModelCIFs (`38` total structures), and annotated via Foldseek (`4` `prob=1.0` rescues including twilight-zone `A0A8I3PV29` → TSPY4/SET at `39.7%` seq id).
 
 ---
 

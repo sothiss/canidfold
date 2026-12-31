@@ -182,6 +182,15 @@ def test_build_uniprot_query_with_afdb_and_reviewed() -> None:
     with pytest.raises(ValueError, match="cannot both be True"):
         build_uniprot_query(only_missing_afdb_xref=True, only_with_afdb_xref=True)
 
+    unchar_query = build_uniprot_query(
+        taxon_id=9608,
+        proteome_id="UP001652641",
+        exclude_fragments=True,
+        uncharacterized_only=True,
+    )
+    assert "(protein_name:Uncharacterized)" in unchar_query
+    assert "NOT (database:alphafolddb)" in unchar_query
+
 
 @respx.mock
 def test_cli_check_drift_full_and_drift_only(work_dir: Path) -> None:
@@ -423,3 +432,69 @@ def test_select_cohort_hard_fails_on_quarantine_and_conflict(work_dir: Path) -> 
             manifest_paths=[p1, p2],
             criteria=CohortSelectionCriteria(target_count=1),
         )
+
+
+def test_select_cohort_uncharacterized_only(work_dir: Path) -> None:
+    with pytest.raises(ValueError, match="cannot both be True"):
+        CohortSelectionCriteria(
+            target_count=5,
+            uncharacterized_only=True,
+            exclude_uncharacterized=True,
+        )
+
+    meta = AuditRunMetadata(
+        audited_at=datetime(2026, 12, 31, 15, 0, tzinfo=UTC),
+        uniprot_release="2026_04",
+        exported_count=3,
+        query="taxonomy_id:9608",
+        taxon_id=9608,
+    )
+    records = [
+        _make_audit(
+            "DOG_KNOWN",
+            300,
+            gene_name="PDHA1",
+            protein_name="Pyruvate dehydrogenase",
+            sequence_char="A",
+        ),
+        _make_audit(
+            "DOG_UNCH",
+            272,
+            gene_name="LOC119868779",
+            protein_name="Uncharacterized protein",
+            sequence_char="C",
+        ),
+        _make_audit(
+            "FOX_UNCH",
+            310,
+            gene_name=None,
+            protein_name="Uncharacterized protein",
+            taxon_id=9627,
+            organism_name="Vulpes vulpes",
+            sequence_char="D",
+        ),
+    ]
+    _, p_manifest, _ = write_manifest(records, meta, work_dir / "unch", "mixed")
+
+    out_fasta = work_dir / "out" / "unch.fasta"
+    out_cohort = work_dir / "out" / "unch.cohort.json"
+    res = runner.invoke(
+        app,
+        [
+            "select-cohort",
+            "--manifest",
+            str(p_manifest),
+            "--count",
+            "5",
+            "--uncharacterized-only",
+            "--out-fasta",
+            str(out_fasta),
+            "--out-cohort",
+            str(out_cohort),
+        ],
+    )
+    assert res.exit_code == 0, res.output
+    cohort = CohortManifest.model_validate_json(out_cohort.read_text(encoding="utf-8"))
+    assert [e.accession for e in cohort.entries] == ["DOG_UNCH", "FOX_UNCH"]
+    assert cohort.criteria.uncharacterized_only is True
+    assert cohort.criteria.exclude_uncharacterized is False

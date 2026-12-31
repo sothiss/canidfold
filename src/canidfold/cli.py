@@ -312,6 +312,7 @@ async def _run_audit_pipeline(
     only_with_afdb_xref: bool = False,
     reviewed_only: bool = False,
     exclude_fragments: bool,
+    uncharacterized_only: bool = False,
     concurrency: int,
 ) -> tuple[list[CanidProteinAudit], AuditRunMetadata]:
     audited_at = datetime.now(UTC)
@@ -325,6 +326,7 @@ async def _run_audit_pipeline(
         only_with_afdb_xref=only_with_afdb_xref,
         reviewed_only=reviewed_only,
         exclude_fragments=exclude_fragments,
+        uncharacterized_only=uncharacterized_only,
     )
     afdb_results = await check_afdb_batch(
         fetch_result.records,
@@ -392,6 +394,13 @@ def audit(
             help="Filter out fragment entries in UniProtKB query via (fragment:false).",
         ),
     ] = False,
+    uncharacterized_only: Annotated[
+        bool,
+        typer.Option(
+            "--uncharacterized-only",
+            help="Filter UniProtKB query to entries with (protein_name:Uncharacterized).",
+        ),
+    ] = False,
     concurrency: Annotated[
         int,
         typer.Option("--concurrency", min=1, help="Maximum concurrent AFDB v6 requests."),
@@ -411,6 +420,7 @@ def audit(
             limit=limit,
             only_missing_afdb_xref=not include_afdb_xref,
             exclude_fragments=exclude_fragments,
+            uncharacterized_only=uncharacterized_only,
             concurrency=concurrency,
         )
     )
@@ -529,8 +539,8 @@ def package_modelcif(
         typer.Option("--out-dir", help="Output directory for validated .cif files and manifest."),
     ],
     manifest: Annotated[
-        Path | None,
-        typer.Option("--manifest", help="Optional .parquet or .jsonl audit manifest."),
+        list[Path] | None,
+        typer.Option("--manifest", help="Optional .parquet or .jsonl audit manifest (repeatable)."),
     ] = None,
     fasta: Annotated[
         Path | None,
@@ -781,6 +791,14 @@ def select_cohort(
             help="Exclude uncharacterized/hypothetical/unnamed protein descriptions.",
         ),
     ] = True,
+    uncharacterized_only: Annotated[
+        bool,
+        typer.Option(
+            "--uncharacterized-only",
+            help="Select only uncharacterized/hypothetical/unnamed entries (implies "
+            "--include-uncharacterized, --no-require-gene, --include-loc).",
+        ),
+    ] = False,
     exclude_loc: Annotated[
         bool,
         typer.Option(
@@ -825,9 +843,10 @@ def select_cohort(
             min_len=min_len,
             max_len=max_len,
             dedupe_genes=dedupe_genes,
-            require_gene_name=require_gene,
-            exclude_uncharacterized=exclude_uncharacterized,
-            exclude_loc_genes=exclude_loc,
+            require_gene_name=False if uncharacterized_only else require_gene,
+            exclude_uncharacterized=False if uncharacterized_only else exclude_uncharacterized,
+            uncharacterized_only=uncharacterized_only,
+            exclude_loc_genes=False if uncharacterized_only else exclude_loc,
             balance_by_organism=balance_species,
             stratify_by_length=stratify_length,
             excluded_accessions=sorted(set(excluded_list)),

@@ -323,6 +323,7 @@ class CohortSelectionCriteria(BaseModel):
     dedupe_genes: bool = True
     require_gene_name: bool = True
     exclude_uncharacterized: bool = True
+    uncharacterized_only: bool = False
     exclude_loc_genes: bool = True
     balance_by_organism: bool = True
     stratify_by_length: bool = True
@@ -336,6 +337,10 @@ class CohortSelectionCriteria(BaseModel):
             )
         if self.tier == ComputeTier.QUARANTINE_DO_NOT_FOLD:
             raise ValueError("Refusing to select cohort from quarantine_do_not_fold tier.")
+        if self.uncharacterized_only and self.exclude_uncharacterized:
+            raise ValueError(
+                "uncharacterized_only and exclude_uncharacterized cannot both be True."
+            )
         return self
 
 

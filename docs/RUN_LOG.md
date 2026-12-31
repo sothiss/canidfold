@@ -236,3 +236,27 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits, exported FASTA 
 | `data/annotations/v0.2.0_foldseek_pdb100_swissprot.jsonl` | 110,163 | `6c017000958f2bb858339a21d90aab34d920e2ab8101e613cab7dd990d0f714d` |
 | `data/annotations/v0.2.0_foldseek_pdb100_swissprot.parquet` | 39,729 | `a7a308c728523a93e3ebfb19a71dec6d5413f89d9d5841cee2618d691b1b942b` |
 | `data/annotations/v0.2.0_foldseek_pdb100_swissprot.meta.json` | 335 | `480dc0f55557b7dc73fd94cbd26985db59fdfb981b638ed93516ba8f32a914c0` |
+
+---
+
+## 2026-12-31 — `pilot_cohort_v2` Uncharacterized Canidae Batch (`16/16` Folded, ModelCIF Packaged & Foldseek Annotated)
+
+- **Red Fox Uncharacterized Audit (`UP001652641`):** `uv run canidfold audit --proteome UP001652641 --min-len 200 --max-len 650 --exclude-fragments --uncharacterized-only --limit 50 --out-dir data/manifests` — UniProt `2026_04`, `X-Total-Results=311`, `50/50` clean `local_rtx_3060` (`missing_in_afdb`).
+- **Cohort Curation (`pilot_cohort_v2`):** `16` unreviewed TrEMBL uncharacterized targets (`6` Domestic Dog `9615` in `63–272 aa` + `10` Red Fox `9627` in `206–640 aa`), `0` overlap with `smoke_20261230` or `pilot_cohort_v1`.
+- **Folding Run:** LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`, `alphafold2_ptm`, `5` models, `3` recycles, `--templates`, `--max-msa 256:512`, `--amber --num-relax 1 --use-gpu-relax`, `ADR-005` pinned VRAM) in WSL2 Ubuntu `26.04.1 LTS` — **`16/16` AMBER-relaxed rank-1 structures** in **`2h24m59s`**, `0` errors.
+- **ModelCIF Packaging:** `16/16` validated `mmcif_ma.dic` `.cif` files with merged Dog (`UP000805418`) + Red Fox (`UP001652641`) UniProt provenance (`data/modelcif/pilot_cohort_v2/modelcif_manifest.json`).
+- **Foldseek Annotation (`pdb100` + `afdb_swissprot`, `--top-k 5`):** `16/16` queried (`0` errors):
+  - **High-confidence discoveries (`4` targets, `prob = 1.0`, `q_cov = 87.5%–100.0%`):** `A0A8I3PV29` (Dog, `272 aa`, pLDDT `74.72` / pTM `0.650`) → `AF-P0CV99-F1` Testis-specific Y-encoded protein 4 (`E=1.36e-22`, `39.7%` seq id) + `7mto_A-2` SET/I2PP2A/TAF-1Beta core (`E=1.39e-12`); `A0A8I3S210` (Dog, `79 aa`, pLDDT `78.82` / pTM `0.530`) → `AF-Q30KJ9-F1` Beta-defensin 130 (`E=4.41e-11`, `74.6%` seq id) + `7lzl_A`; `A0ABM5AVS3` (Red Fox, `640 aa`, pLDDT `65.14` / pTM `0.410`) → `AF-Q13398-F1` Zinc finger protein 211 (`E=3.00e-68`, `87.5%` qcov) + `5wjq_D`; `A0ABM5B7N4` (Red Fox, `438 aa`, pLDDT `59.01` / pTM `0.430`) → `AF-Q13398-F1` ZNF211 (`E=1.47e-36`, `97.3%` qcov) + `5wjq_D`.
+  - **Suggestive twilight-zone match (`1` target):** `A0A8I3PNV0` (Dog, `63 aa`, pLDDT `69.70`) → `AF-Q30KN3-F1` Beta-defensin 33 (`prob=0.837`, `E=1.21e-01`, `q_cov=98.4%`, `22.5%` seq id).
+  - **Disordered / dark proteome (`11` targets):** Mean pLDDT `26.12–65.93` (`pTM = 0.120–0.390`), `8` with zero Foldseek hits and `3` with noise-level hits (`prob <= 0.15`, `E >= 1.63`).
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `data/manifests/canidfold_taxon9608_UP001652641_20261231T154228Z.meta.json` | 549 | `29841b3318cbde7d3759d399d4388d9909ee17b6e3243ce8294495d88e6f4832` |
+| `data/manifests/canidfold_taxon9608_UP001652641_20261231T154228Z.parquet` | 27,429 | `fbbd8c837d3b3cf5e27f61a484bf522bd00f54c6a41962fceb0a9c26d638dc46` |
+| `data/fasta/pilot_cohort_v2.fasta` | 4,953 | `cc0e2c799257bf217a6ac7dcc176b0f02d8fb6365b4836afd807c0f633b76d08` |
+| `data/manifests/pilot_cohort_v2.cohort.json` | 13,557 | `c57e3fcf1fd2507243aed26c2290bdf5fd90ae8c8c4db384b01ea6d6f3f95159` |
+| `data/modelcif/pilot_cohort_v2/modelcif_manifest.json` | 31,958 | `be18823ae12c8cc40f8032809e76612c40ab5e585f64b9a44ef789d204779042` |
+| `data/annotations/pilot_cohort_v2_foldseek_pdb100_swissprot.jsonl` | 37,819 | `32079a1b43cf2903107c4c2e045b0c30f604bb01985e2ab93e7981d9ca3e4a67` |
+| `data/annotations/pilot_cohort_v2_foldseek_pdb100_swissprot.parquet` | 24,674 | `fbbc4bb4f0f686697b4a865475741a244b28cff39c3fa12cd293fd434cf56a99` |
+| `data/annotations/pilot_cohort_v2_foldseek_pdb100_swissprot.meta.json` | 335 | `8e8bbf7491ad41b223e1ff49ed5944dad3f1ce7555f915315c1fdef5cc7991f2` |

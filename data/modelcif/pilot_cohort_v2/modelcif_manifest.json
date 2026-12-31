@@ -1,0 +1,853 @@
+{
+  "schema_version": "1.0.0",
+  "packaged_at": "2026-12-31T18:22:46.628504Z",
+  "tool_version": "0.2.0",
+  "license": "CC-BY-4.0",
+  "software_name": "LocalColabFold",
+  "software_version": "1.6.3",
+  "software_commit": "1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9",
+  "model_preset": "alphafold2_ptm",
+  "run_dir_name": "pilot_cohort_v2",
+  "target_count": 16,
+  "checksums": {
+    "A0A8I3PAM2.cif": "5377d6904454a1e49243f642e934708d415e5f790f01825a81a005e43b0ef128",
+    "A0A8I3PE90.cif": "3fed19f6b39380b97742dedc60155cd7a8e92935d012c90291a38b017b9343f4",
+    "A0A8I3PFK3.cif": "4084cdbb62a5da092359b1e92aee6e03c34b91cdc171d5f1864c16ae534705c8",
+    "A0A8I3PNV0.cif": "87c3dead7f843e98d3578166ad5b7f800d089e7f66a4aa78a406eb5492642e73",
+    "A0A8I3PV29.cif": "c65b39e876be6c98b038454f0e59cc177778ad35345c5bc0a59fbd1208fbea06",
+    "A0A8I3S210.cif": "bd5d8f6422a7c73ec8315daa21c24a7f555531f3cfb7fb4b06489bc7eedab956",
+    "A0ABM4XKL6.cif": "ca6a1c75a463edb63993a2c1a09b4eca251acc9576a0876db20df16f5068c666",
+    "A0ABM4XTA9.cif": "cde72779420faee06f034db3787ab78e869ebc2c1a66c01053de04c37ed0608f",
+    "A0ABM4XTB6.cif": "391044c436d01cb26886b4e6c9e4bfe6749b051a10a5b1812d8d9504c5624f1b",
+    "A0ABM4YX47.cif": "dc3c9484a87788bb60f72ad65a380f94ecf2c893e73ba888febbdd274b513432",
+    "A0ABM4ZFA6.cif": "d6d58c42063bef50abd9bbab48cc77a950a402e8c86aa8efafeb4ff2e059da14",
+    "A0ABM4ZKR2.cif": "92edb3339e8926363b75fa5244a87c17943d1532df1eba19cb37a8cae78051ef",
+    "A0ABM4ZU86.cif": "3970eb74bf6542bd0fd6e2362de0147ce30746cda4ba5cbdce1ea7ad4a6c6f99",
+    "A0ABM5AS02.cif": "d19a9301e8e3e78cf64a98695c1b1da34b2ec9ec78a4c98d553dd7cc786ce546",
+    "A0ABM5AVS3.cif": "dcdf61c377e280481d29bc497c1038721cf9e663202e1ff1c201fe7db386ed20",
+    "A0ABM5B7N4.cif": "7d5ada228883d963ad5da9af8a7a165a704e223b662c1799b028d08ee4b1a72b"
+  },
+  "targets": [
+    {
+      "target": "A0A8I3PAM2",
+      "entry_id": "CANIDFOLD_A0A8I3PAM2",
+      "cif_filename": "A0A8I3PAM2.cif",
+      "cif_sha256": "5377d6904454a1e49243f642e934708d415e5f790f01825a81a005e43b0ef128",
+      "cif_bytes": 251516,
+      "source_pdb_filename": "A0A8I3PAM2_9615_1_9F3AF57E49026305_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "01d1d3a89cfb2762107ca313c12b2dee662cdd31bbaa51c70f008c54ae7d76fc",
+      "source_scores_filename": "A0A8I3PAM2_9615_1_9F3AF57E49026305_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "5240b597521da16d558a66da875a818ed6d43e78d1630b32682f6f00be17c47c",
+      "is_relaxed": true,
+      "atom_count": 3016,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 191,
+        "mean_plddt": 55.45,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 14.1,
+        "pct_lt_50": 37.7,
+        "ptm": 0.15
+      },
+      "provenance": {
+        "accession": "A0A8I3PAM2",
+        "uniprot_id": "A0A8I3PAM2_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC119868741",
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "9F3AF57E49026305",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3PAM2|9615|1|9F3AF57E49026305",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0A8I3PE90",
+      "entry_id": "CANIDFOLD_A0A8I3PE90",
+      "cif_filename": "A0A8I3PE90.cif",
+      "cif_sha256": "3fed19f6b39380b97742dedc60155cd7a8e92935d012c90291a38b017b9343f4",
+      "cif_bytes": 145519,
+      "source_pdb_filename": "A0A8I3PE90_9615_1_890CF53704EE9BD0_relaxed_rank_001_alphafold2_ptm_model_4_seed_000.pdb",
+      "source_pdb_sha256": "867b220c38c27084e76e924533fead7b0216743c510bd4abcb670e8106f6fe22",
+      "source_scores_filename": "A0A8I3PE90_9615_1_890CF53704EE9BD0_scores_rank_001_alphafold2_ptm_model_4_seed_000.json",
+      "source_scores_sha256": "2fdffe8c94ecce64f9572a9b5b20a3761fa1e305708843a40bb948189ed0fb11",
+      "is_relaxed": true,
+      "atom_count": 1742,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 4,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 111,
+        "mean_plddt": 60.7,
+        "pct_ge_90": 9.0,
+        "pct_ge_70": 17.1,
+        "pct_lt_50": 25.2,
+        "ptm": 0.21
+      },
+      "provenance": {
+        "accession": "A0A8I3PE90",
+        "uniprot_id": "A0A8I3PE90_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": null,
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "890CF53704EE9BD0",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3PE90|9615|1|890CF53704EE9BD0",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0A8I3PFK3",
+      "entry_id": "CANIDFOLD_A0A8I3PFK3",
+      "cif_filename": "A0A8I3PFK3.cif",
+      "cif_sha256": "4084cdbb62a5da092359b1e92aee6e03c34b91cdc171d5f1864c16ae534705c8",
+      "cif_bytes": 115704,
+      "source_pdb_filename": "A0A8I3PFK3_9615_1_52F8831E9BB87AAB_relaxed_rank_001_alphafold2_ptm_model_5_seed_000.pdb",
+      "source_pdb_sha256": "fa7a8b4efd339bbea913552ab0d33bbbd390f4c4aae70e6761c97d24a741258f",
+      "source_scores_filename": "A0A8I3PFK3_9615_1_52F8831E9BB87AAB_scores_rank_001_alphafold2_ptm_model_5_seed_000.json",
+      "source_scores_sha256": "ff5e8beaa8597fa44c1828702bf6ad1964971f1d951e175186234989f6c943cc",
+      "is_relaxed": true,
+      "atom_count": 1380,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 5,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 88,
+        "mean_plddt": 65.93,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 38.6,
+        "pct_lt_50": 6.8,
+        "ptm": 0.39
+      },
+      "provenance": {
+        "accession": "A0A8I3PFK3",
+        "uniprot_id": "A0A8I3PFK3_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": null,
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "52F8831E9BB87AAB",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3PFK3|9615|1|52F8831E9BB87AAB",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0A8I3PNV0",
+      "entry_id": "CANIDFOLD_A0A8I3PNV0",
+      "cif_filename": "A0A8I3PNV0.cif",
+      "cif_sha256": "87c3dead7f843e98d3578166ad5b7f800d089e7f66a4aa78a406eb5492642e73",
+      "cif_bytes": 86895,
+      "source_pdb_filename": "A0A8I3PNV0_9615_1_7427E860FC64C88B_relaxed_rank_001_alphafold2_ptm_model_4_seed_000.pdb",
+      "source_pdb_sha256": "4e61bec8e8138edd601fdc97cf98ea3444aa96dfb211199e89fc11a91cbb5456",
+      "source_scores_filename": "A0A8I3PNV0_9615_1_7427E860FC64C88B_scores_rank_001_alphafold2_ptm_model_4_seed_000.json",
+      "source_scores_sha256": "6624a28d25f75464afb4f309055e97e1d93faba29f19b95b4b9da857e3641b3e",
+      "is_relaxed": true,
+      "atom_count": 1030,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 4,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 63,
+        "mean_plddt": 69.7,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 63.5,
+        "pct_lt_50": 14.3,
+        "ptm": 0.39
+      },
+      "provenance": {
+        "accession": "A0A8I3PNV0",
+        "uniprot_id": "A0A8I3PNV0_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": null,
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "7427E860FC64C88B",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3PNV0|9615|1|7427E860FC64C88B",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0A8I3PV29",
+      "entry_id": "CANIDFOLD_A0A8I3PV29",
+      "cif_filename": "A0A8I3PV29.cif",
+      "cif_sha256": "c65b39e876be6c98b038454f0e59cc177778ad35345c5bc0a59fbd1208fbea06",
+      "cif_bytes": 354623,
+      "source_pdb_filename": "A0A8I3PV29_9615_1_318FDC7DC133E3A0_relaxed_rank_001_alphafold2_ptm_model_1_seed_000.pdb",
+      "source_pdb_sha256": "bd6fbf63bbd1a09e97b4437f7768a494f75c47fb49e490245ea1261511760e7e",
+      "source_scores_filename": "A0A8I3PV29_9615_1_318FDC7DC133E3A0_scores_rank_001_alphafold2_ptm_model_1_seed_000.json",
+      "source_scores_sha256": "80af97adc6f76ba163b7c02275a1e3b0f0d4deb90c9566b908e002a6c485cb9e",
+      "is_relaxed": true,
+      "atom_count": 4300,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 1,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 272,
+        "mean_plddt": 74.72,
+        "pct_ge_90": 41.9,
+        "pct_ge_70": 65.4,
+        "pct_lt_50": 23.5,
+        "ptm": 0.65
+      },
+      "provenance": {
+        "accession": "A0A8I3PV29",
+        "uniprot_id": "A0A8I3PV29_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC119868779",
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "318FDC7DC133E3A0",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3PV29|9615|1|318FDC7DC133E3A0",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [],
+      "validated": true
+    },
+    {
+      "target": "A0A8I3S210",
+      "entry_id": "CANIDFOLD_A0A8I3S210",
+      "cif_filename": "A0A8I3S210.cif",
+      "cif_sha256": "bd5d8f6422a7c73ec8315daa21c24a7f555531f3cfb7fb4b06489bc7eedab956",
+      "cif_bytes": 104136,
+      "source_pdb_filename": "A0A8I3S210_9615_1_62C88FDCD80F5F00_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb",
+      "source_pdb_sha256": "99f3aadc8329e4f6e2560d974e44d071a77b73d96f41eca791f57de9667f2709",
+      "source_scores_filename": "A0A8I3S210_9615_1_62C88FDCD80F5F00_scores_rank_001_alphafold2_ptm_model_3_seed_000.json",
+      "source_scores_sha256": "41a5a005da1c83603eef794960ffda9b24fc71eb0b4bd8bfe3a351984d266413",
+      "is_relaxed": true,
+      "atom_count": 1242,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 3,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 79,
+        "mean_plddt": 78.82,
+        "pct_ge_90": 25.3,
+        "pct_ge_70": 73.4,
+        "pct_lt_50": 1.3,
+        "ptm": 0.53
+      },
+      "provenance": {
+        "accession": "A0A8I3S210",
+        "uniprot_id": "A0A8I3S210_CANLF",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": null,
+        "organism_name": "Canis lupus familiaris",
+        "taxon_id": 9615,
+        "proteome_ids": [
+          "UP000805418"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "62C88FDCD80F5F00",
+        "last_sequence_update_date": "2026-06-10",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0A8I3S210|9615|1|62C88FDCD80F5F00",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4XKL6",
+      "entry_id": "CANIDFOLD_A0ABM4XKL6",
+      "cif_filename": "A0ABM4XKL6.cif",
+      "cif_sha256": "ca6a1c75a463edb63993a2c1a09b4eca251acc9576a0876db20df16f5068c666",
+      "cif_bytes": 256954,
+      "source_pdb_filename": "A0ABM4XKL6_9627_1_95241EC1F24249D3_relaxed_rank_001_alphafold2_ptm_model_5_seed_000.pdb",
+      "source_pdb_sha256": "7bdd3e8603a35dade21fc33cf54c379b15920aa2f39eec9419e9a378a6d3953a",
+      "source_scores_filename": "A0ABM4XKL6_9627_1_95241EC1F24249D3_scores_rank_001_alphafold2_ptm_model_5_seed_000.json",
+      "source_scores_sha256": "6526e0ae6b9efa6a881fa990944a2c89dec15741fdd58a73f40b6bc988797267",
+      "is_relaxed": true,
+      "atom_count": 3104,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 5,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 211,
+        "mean_plddt": 28.61,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.0,
+        "pct_lt_50": 100.0,
+        "ptm": 0.24
+      },
+      "provenance": {
+        "accession": "A0ABM4XKL6",
+        "uniprot_id": "A0ABM4XKL6_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140594100",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "95241EC1F24249D3",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4XKL6|9627|1|95241EC1F24249D3",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4XTA9",
+      "entry_id": "CANIDFOLD_A0ABM4XTA9",
+      "cif_filename": "A0ABM4XTA9.cif",
+      "cif_sha256": "cde72779420faee06f034db3787ab78e869ebc2c1a66c01053de04c37ed0608f",
+      "cif_bytes": 605164,
+      "source_pdb_filename": "A0ABM4XTA9_9627_1_58A7EAC1016FBF19_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb",
+      "source_pdb_sha256": "3e2721ad3260027855ee6325bb8d6654301d1a17a3dab59ebbb5a4f942a43a22",
+      "source_scores_filename": "A0ABM4XTA9_9627_1_58A7EAC1016FBF19_scores_rank_001_alphafold2_ptm_model_3_seed_000.json",
+      "source_scores_sha256": "9c3c642a50c2727f690bc411ee9b2f7211eefbfca3a656186adfaed23760f8b7",
+      "is_relaxed": true,
+      "atom_count": 7296,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 3,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 456,
+        "mean_plddt": 26.28,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.0,
+        "pct_lt_50": 100.0,
+        "ptm": 0.12
+      },
+      "provenance": {
+        "accession": "A0ABM4XTA9",
+        "uniprot_id": "A0ABM4XTA9_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140594267",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "58A7EAC1016FBF19",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4XTA9|9627|1|58A7EAC1016FBF19",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4XTB6",
+      "entry_id": "CANIDFOLD_A0ABM4XTB6",
+      "cif_filename": "A0ABM4XTB6.cif",
+      "cif_sha256": "391044c436d01cb26886b4e6c9e4bfe6749b051a10a5b1812d8d9504c5624f1b",
+      "cif_bytes": 606870,
+      "source_pdb_filename": "A0ABM4XTB6_9627_1_0A7B956FB16D7DD4_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb",
+      "source_pdb_sha256": "bf8725de6608cd5c58e94a3350f1d643617d94d13c0776cebf9b3a8da2f88f49",
+      "source_scores_filename": "A0ABM4XTB6_9627_1_0A7B956FB16D7DD4_scores_rank_001_alphafold2_ptm_model_3_seed_000.json",
+      "source_scores_sha256": "dbe0a75501e40a0b06f406833fa83e2e199dfee6a016c1864cf20690ff4a6e67",
+      "is_relaxed": true,
+      "atom_count": 7313,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 3,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 456,
+        "mean_plddt": 26.12,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.0,
+        "pct_lt_50": 100.0,
+        "ptm": 0.12
+      },
+      "provenance": {
+        "accession": "A0ABM4XTB6",
+        "uniprot_id": "A0ABM4XTB6_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140594266",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "0A7B956FB16D7DD4",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4XTB6|9627|1|0A7B956FB16D7DD4",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4YX47",
+      "entry_id": "CANIDFOLD_A0ABM4YX47",
+      "cif_filename": "A0ABM4YX47.cif",
+      "cif_sha256": "dc3c9484a87788bb60f72ad65a380f94ecf2c893e73ba888febbdd274b513432",
+      "cif_bytes": 263871,
+      "source_pdb_filename": "A0ABM4YX47_9627_1_ED60C8B2D2DE1613_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "7da8218db7a308ef14067c776d7c5e1d27508e0a90d428dfa30b2c9b795cdc16",
+      "source_scores_filename": "A0ABM4YX47_9627_1_ED60C8B2D2DE1613_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "4b368f0ef6a9c9f1c76dae6c51255e17f496bd63c03fe7afe470e7b6c87f73f3",
+      "is_relaxed": true,
+      "atom_count": 3165,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 210,
+        "mean_plddt": 55.56,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.5,
+        "pct_lt_50": 12.9,
+        "ptm": 0.13
+      },
+      "provenance": {
+        "accession": "A0ABM4YX47",
+        "uniprot_id": "A0ABM4YX47_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140595649",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "ED60C8B2D2DE1613",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4YX47|9627|1|ED60C8B2D2DE1613",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4ZFA6",
+      "entry_id": "CANIDFOLD_A0ABM4ZFA6",
+      "cif_filename": "A0ABM4ZFA6.cif",
+      "cif_sha256": "d6d58c42063bef50abd9bbab48cc77a950a402e8c86aa8efafeb4ff2e059da14",
+      "cif_bytes": 253096,
+      "source_pdb_filename": "A0ABM4ZFA6_9627_1_7CECC481182F6752_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "65a0b7d1ddbe7347fbefa690526a5928bde0705b5168e470bb3792f97b94e586",
+      "source_scores_filename": "A0ABM4ZFA6_9627_1_7CECC481182F6752_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "1b46c969be21e0650dde4838ecb7e38b69b9192a7430e0a774f61cef87f9715f",
+      "is_relaxed": true,
+      "atom_count": 3042,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 206,
+        "mean_plddt": 31.05,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.0,
+        "pct_lt_50": 100.0,
+        "ptm": 0.14
+      },
+      "provenance": {
+        "accession": "A0ABM4ZFA6",
+        "uniprot_id": "A0ABM4ZFA6_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140596551",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "7CECC481182F6752",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4ZFA6|9627|1|7CECC481182F6752",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4ZKR2",
+      "entry_id": "CANIDFOLD_A0ABM4ZKR2",
+      "cif_filename": "A0ABM4ZKR2.cif",
+      "cif_sha256": "92edb3339e8926363b75fa5244a87c17943d1532df1eba19cb37a8cae78051ef",
+      "cif_bytes": 263079,
+      "source_pdb_filename": "A0ABM4ZKR2_9627_1_DE1DAC3203FA2556_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "db3fb879c1883a0d804d75b284d6241850c4541fb116338f2e1dc6522265dfd2",
+      "source_scores_filename": "A0ABM4ZKR2_9627_1_DE1DAC3203FA2556_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "293b4c52fa014f4e8a15c28d4df28d1772bfe91fe1109809f4b4e49c9b3087ea",
+      "is_relaxed": true,
+      "atom_count": 3169,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 207,
+        "mean_plddt": 43.45,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 0.0,
+        "pct_lt_50": 82.6,
+        "ptm": 0.15
+      },
+      "provenance": {
+        "accession": "A0ABM4ZKR2",
+        "uniprot_id": "A0ABM4ZKR2_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140597732",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "DE1DAC3203FA2556",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4ZKR2|9627|1|DE1DAC3203FA2556",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM4ZU86",
+      "entry_id": "CANIDFOLD_A0ABM4ZU86",
+      "cif_filename": "A0ABM4ZU86.cif",
+      "cif_sha256": "3970eb74bf6542bd0fd6e2362de0147ce30746cda4ba5cbdce1ea7ad4a6c6f99",
+      "cif_bytes": 252179,
+      "source_pdb_filename": "A0ABM4ZU86_9627_1_8FAFEAD49FCB4BDD_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb",
+      "source_pdb_sha256": "99c39590623dd5dfe467693948ce7f36e43f3d4056a063147d602557e24895a6",
+      "source_scores_filename": "A0ABM4ZU86_9627_1_8FAFEAD49FCB4BDD_scores_rank_001_alphafold2_ptm_model_2_seed_000.json",
+      "source_scores_sha256": "5da76e1298150dc3e3786e53f7e7f470404d90b2b8df89e33dd3cb5cd9dd9b12",
+      "is_relaxed": true,
+      "atom_count": 3020,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 2,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 208,
+        "mean_plddt": 56.29,
+        "pct_ge_90": 0.0,
+        "pct_ge_70": 10.1,
+        "pct_lt_50": 23.1,
+        "ptm": 0.15
+      },
+      "provenance": {
+        "accession": "A0ABM4ZU86",
+        "uniprot_id": "A0ABM4ZU86_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140597951",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "8FAFEAD49FCB4BDD",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM4ZU86|9627|1|8FAFEAD49FCB4BDD",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM5AS02",
+      "entry_id": "CANIDFOLD_A0ABM5AS02",
+      "cif_filename": "A0ABM5AS02.cif",
+      "cif_sha256": "d19a9301e8e3e78cf64a98695c1b1da34b2ec9ec78a4c98d553dd7cc786ce546",
+      "cif_bytes": 507575,
+      "source_pdb_filename": "A0ABM5AS02_9627_1_0A719EE16EEC6F6B_relaxed_rank_001_alphafold2_ptm_model_1_seed_000.pdb",
+      "source_pdb_sha256": "a3fcbacda44288b1886acfae66eae6e55a85e4a3976c5f1bec5254d8e1469b58",
+      "source_scores_filename": "A0ABM5AS02_9627_1_0A719EE16EEC6F6B_scores_rank_001_alphafold2_ptm_model_1_seed_000.json",
+      "source_scores_sha256": "64eff9669682e22408a74e35c503b95e4eba3eadb0d32f8c28fa89cc2717a280",
+      "is_relaxed": true,
+      "atom_count": 6104,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 1,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 405,
+        "mean_plddt": 54.54,
+        "pct_ge_90": 6.9,
+        "pct_ge_70": 21.2,
+        "pct_lt_50": 58.0,
+        "ptm": 0.24
+      },
+      "provenance": {
+        "accession": "A0ABM5AS02",
+        "uniprot_id": "A0ABM5AS02_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein",
+        "gene_name": "LOC140599358",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "0A719EE16EEC6F6B",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM5AS02|9627|1|0A719EE16EEC6F6B",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM5AVS3",
+      "entry_id": "CANIDFOLD_A0ABM5AVS3",
+      "cif_filename": "A0ABM5AVS3.cif",
+      "cif_sha256": "dcdf61c377e280481d29bc497c1038721cf9e663202e1ff1c201fe7db386ed20",
+      "cif_bytes": 840307,
+      "source_pdb_filename": "A0ABM5AVS3_9627_1_1DC2419645F9035F_relaxed_rank_001_alphafold2_ptm_model_5_seed_000.pdb",
+      "source_pdb_sha256": "7d5ca1a851417d176bb82457664237d3e5a7d6ab87f042f2c132ac9f4f005f60",
+      "source_scores_filename": "A0ABM5AVS3_9627_1_1DC2419645F9035F_scores_rank_001_alphafold2_ptm_model_5_seed_000.json",
+      "source_scores_sha256": "56a7861a14c2d3fd240ec3615e11e04fb0c23f10133e3803878b255c6d0af483",
+      "is_relaxed": true,
+      "atom_count": 10102,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 5,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 640,
+        "mean_plddt": 65.14,
+        "pct_ge_90": 25.5,
+        "pct_ge_70": 59.1,
+        "pct_lt_50": 33.1,
+        "ptm": 0.41
+      },
+      "provenance": {
+        "accession": "A0ABM5AVS3",
+        "uniprot_id": "A0ABM5AVS3_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein isoform X1",
+        "gene_name": "LOC112908785",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "1DC2419645F9035F",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM5AVS3|9627|1|1DC2419645F9035F",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    },
+    {
+      "target": "A0ABM5B7N4",
+      "entry_id": "CANIDFOLD_A0ABM5B7N4",
+      "cif_filename": "A0ABM5B7N4.cif",
+      "cif_sha256": "7d5ada228883d963ad5da9af8a7a165a704e223b662c1799b028d08ee4b1a72b",
+      "cif_bytes": 575252,
+      "source_pdb_filename": "A0ABM5B7N4_9627_1_D0CC6052392A7DCE_relaxed_rank_001_alphafold2_ptm_model_5_seed_000.pdb",
+      "source_pdb_sha256": "a0a38996b325cb57bbc90ae370a147b10df740ac6d958d1525efadf7d70b4e19",
+      "source_scores_filename": "A0ABM5B7N4_9627_1_D0CC6052392A7DCE_scores_rank_001_alphafold2_ptm_model_5_seed_000.json",
+      "source_scores_sha256": "42d761964ef55a663caa7adfb41b281bc661b2ac512554922ad817a48bbab13f",
+      "is_relaxed": true,
+      "atom_count": 6943,
+      "model_preset": "alphafold2_ptm",
+      "model_index": 5,
+      "seed": 0,
+      "plddt": {
+        "residue_count": 438,
+        "mean_plddt": 59.01,
+        "pct_ge_90": 35.6,
+        "pct_ge_70": 50.5,
+        "pct_lt_50": 48.9,
+        "ptm": 0.43
+      },
+      "provenance": {
+        "accession": "A0ABM5B7N4",
+        "uniprot_id": "A0ABM5B7N4_VULVU",
+        "reviewed": false,
+        "protein_name": "Uncharacterized protein isoform X2",
+        "gene_name": "LOC112908845",
+        "organism_name": "Vulpes vulpes",
+        "taxon_id": 9627,
+        "proteome_ids": [
+          "UP001652641"
+        ],
+        "sequence_version": 1,
+        "sequence_crc64": "D0CC6052392A7DCE",
+        "last_sequence_update_date": "2025-10-08",
+        "uniprot_release": "2026_04",
+        "gap_reason": "missing_in_afdb",
+        "compute_tier": "local_rtx_3060",
+        "fasta_header": "A0ABM5B7N4|9627|1|D0CC6052392A7DCE",
+        "provenance_sources": [
+          "fasta",
+          "manifest"
+        ]
+      },
+      "qa_flags": [
+        "low_mean_plddt",
+        "high_disorder"
+      ],
+      "validated": true
+    }
+  ]
+}

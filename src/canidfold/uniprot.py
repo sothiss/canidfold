@@ -45,6 +45,7 @@ def build_uniprot_query(
     only_with_afdb_xref: bool = False,
     reviewed_only: bool = False,
     exclude_fragments: bool = False,
+    uncharacterized_only: bool = False,
 ) -> str:
     """Build a verified UniProtKB query using ``database:alphafolddb`` (never ``xref:``)."""
     if only_missing_afdb_xref and only_with_afdb_xref:
@@ -66,6 +67,8 @@ def build_uniprot_query(
         clauses.append(f"(length:[{lo} TO {hi}])")
     if exclude_fragments:
         clauses.append("(fragment:false)")
+    if uncharacterized_only:
+        clauses.append("(protein_name:Uncharacterized)")
     return " AND ".join(clauses)
 
 
@@ -252,6 +255,7 @@ async def fetch_uniprot_entries(
     only_with_afdb_xref: bool = False,
     reviewed_only: bool = False,
     exclude_fragments: bool = False,
+    uncharacterized_only: bool = False,
     page_size: int = 500,
     max_retries: int = 4,
     base_backoff_seconds: float = 0.5,
@@ -266,6 +270,7 @@ async def fetch_uniprot_entries(
         only_with_afdb_xref=only_with_afdb_xref,
         reviewed_only=reviewed_only,
         exclude_fragments=exclude_fragments,
+        uncharacterized_only=uncharacterized_only,
     )
     effective_page_size = min(page_size, limit) if limit is not None else page_size
 
