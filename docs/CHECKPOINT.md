@@ -2,15 +2,15 @@
 
 **Project Name:** `canidfold`
 **Core Objective:** Deterministic structural biology gap auditor and ModelCIF preparation pipeline for the Canidae family (`taxonomy_id:9608`), producing open-licensed, provenance-pinned datasets ready for ModelArchive and 3D-Beacons deposition[cite: 7, 8].
-**Current Phase / Milestone:** End of Phase 1 (Deterministic Gap Auditor CLI verified; preparing clean `v0.1.0` initial GitHub commit and entering Phase 2: Sequence QA & Pilot Cohort Selection).
+**Current Phase / Milestone:** `v0.1.0` committed on `main` (`f5e96c1`, `1571a8b`); Phase 3 smoke test (`smoke_20261230`) completed for both Swiss-Prot pilot targets (`P49823` mean pLDDT `94.17` / pTM `0.900`; `P54835` mean pLDDT `85.26` / pTM `0.790`; see `docs/HARDWARE.md`, `docs/RUN_LOG.md`, and `ADR-005`).
 **Workspace:** `canidfold` repo root (Python 3.12.13, `uv`, Antigravity workspace with `AGENTS.md`, `.agents/rules/scientific-qa.md`, `.agents/skills/audit-canidae/SKILL.md`).
 
 ---
 
 ## 1. Active Context
 
-- **Current Focus:** Ready to publish clean `v0.1.0` initial GitHub commit and transition to Phase 2 cohort curation & `check-drift`.
-- **Working Branch / Scope:** `main` (pre-initial commit). Code scope is CPU-only auditing and FASTA export; local GPU folding (WSL2 / RTX 3060 12GB) is gated behind Phase 2 cohort approval.
+- **Current Focus:** `v0.1.0` is live on `main`; Phase 3 `smoke_20261230` is complete for both Swiss-Prot pilot targets (`P49823`, `P54835`) with Mol* pLDDT hero renders (`docs/assets/`), sanitized hardware benchmark (`docs/HARDWARE.md`), and `ADR-005`. Next focus is Phase 2 (`check-drift` + 15–25 target cohort curation) and the Phase 3 reproducible batch runner.
+- **Working Branch / Scope:** `main` (`f5e96c1`, `1571a8b`). Core CLI scope is CPU-only auditing and FASTA export; local GPU folding runs inside WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 12 GB under `ADR-005`.
 - **Active Hypotheses / Open Questions:**
   - *Canis lupus familiaris* (`UP000805418`) has `4,031` UniProtKB entries lacking `database:alphafolddb`; `246` fell into `local_rtx_3060` (`<= 850 aa`, now `245` after moving 15 aa `A0A8I3P5N5` to `below_afdb_min_length`), of which `2` (`P49823`, `P54835`) are Swiss-Prot reviewed and the remaining TrEMBL entries span `50–199 aa` (70) and `200–850 aa` (175).
   - Red Fox (`UP001652641`) accounts for `31,864` of the `40,608` Canidae entries lacking `database:alphafolddb` (~78%), indicating a post-`2025_03` proteome that missed the AFDB v6 freeze (`198/200` sampled `200–850 aa` non-fragment entries are clean `local_rtx_3060` targets).
@@ -35,14 +35,21 @@
 - [x] Created root open-science & Git hygiene files: `LICENSE`, `DATA_LICENSE`, `.gitignore`, `CITATION.cff`, `docs/DECISIONS.md`, `docs/RUN_LOG.md`, and `docs/CHECKPOINT.md`.
 - [x] Verified `README.md` plain `git clone` URL and relative `LICENSE`/`DATA_LICENSE` links, and checked off Phase 1 in Roadmap.
 - [x] Instrumented `pytest-cov` and verified full suite: `32/32 passed in 0.59s` (`85%` total statement coverage, `100%` on `triage.py`), `0` occurrences of `xref:alphafolddb`, `0` nulls in required ModelArchive provenance columns.
+- [x] Committed and pushed `v0.1.0` baseline on `main` (`f5e96c1`, `1571a8b`).
+- [x] Provisioned WSL2 Ubuntu `26.04.1 LTS` folding environment (`pixi` + LocalColabFold `1.6.3` / `1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`) on RTX 3060 OC 12GB and completed Phase 3 `smoke_20261230` (`alphafold2_ptm`, 5 models, 3 recycles, `--templates`, `--max-msa 256:512`, `--amber --num-relax 1 --use-gpu-relax`).
+- [x] Resolved WSL2 Shared RAM spillover (`14.5 GB` Shared / `2.4 GB` VRAM -> `0.7 GB` Shared / `6.2 GB` VRAM) via `TF_FORCE_UNIFIED_MEMORY=0`, `XLA_PYTHON_CLIENT_PREALLOCATE=false`, `XLA_PYTHON_CLIENT_MEM_FRACTION=0.75`, and `--max-msa 256:512`, cutting `P49823` Model 2 from `2,380.4s` to `34.9s` (`68x` speedup; `4m26s` total wall time, mean pLDDT `94.17`, pTM `0.900`).
+- [x] Completed and checksummed `smoke_20261230` for both Swiss-Prot pilot targets in `docs/RUN_LOG.md` (`P49823` / `PDHA1` mean pLDDT `94.17` / pTM `0.900`; `P54835` / `TUFM` mean pLDDT `85.26` / pTM `0.790`) and added Mol* pLDDT hero figures (`docs/assets/p49823_plddt.png`, `docs/assets/p54835_plddt.png`) to `README.md`.
+- [x] Published sanitized workstation profile and benchmark in `docs/HARDWARE.md` and documented `ADR-005` in `docs/DECISIONS.md`.
+- [x] Added repo-safe WSL2 batch runner `scripts/fold_batch.sh` enforcing `ADR-005` exports and `--max-msa 256:512`.
+- [x] Created append-only engineering & scientific journal `docs/JOURNAL.md` (Entries `001–005`) with a reusable append template.
 
 ### In Progress
-- None (awaiting user `v0.1.0` commit, push, and tag).
+- Awaiting user review of `docs/HARDWARE.md`, `docs/DECISIONS.md`, `docs/RUN_LOG.md`, `docs/JOURNAL.md`, `docs/CHECKPOINT.md`, `docs/assets/*.png`, `scripts/fold_batch.sh`, and `README.md` before `git commit`/`push`.
 
 ### Next Up (Prioritized)
-1. **Publish `v0.1.0` to GitHub:** User reviews `git status`, confirms no `.parquet`/`.jsonl` blobs are staged, commits to `main`, pushes, and tags `v0.1.0`.
-2. **Phase 2 Cohort Selection & Drift Audit:** Implement `canidfold check-drift` against Canidae entries that carry `database:alphafolddb` and curate a 15–25 protein pilot cohort (`<= 850 aa`).
-3. **Phase 3 Kickoff (WSL2 / RTX 3060 12GB):** Install LocalColabFold inside native WSL2 (`~/canidfold-fold`), enable `JAX_COMPILATION_CACHE_DIR`, and smoke-test folding on `P49823` and `P54835`.
+1. **Phase 2 Cohort Selection & Drift Audit:** Implement `canidfold check-drift` against Canidae entries carrying `database:alphafolddb` and curate a 15–25 protein pilot cohort (`<= 850 aa`).
+2. **Phase 3 Pilot Cohort Batch Execution:** Run `scripts/fold_batch.sh` on the Phase 2 curated pilot cohort and automate metric/SHA-256 append to `docs/RUN_LOG.md`.
+3. **Phase 4 Packaging & Open Release:** Convert outputs to ModelCIF and prepare ModelArchive / Zenodo release artifacts.
 
 ### Blockers & Technical Debt
 - **Debt-03:** Live sequence-drift scanning against entries that *do* carry `database:alphafolddb` is not yet implemented (`canidfold check-drift`).
@@ -75,6 +82,12 @@
 - **Decision:** `.gitignore` all `data/manifests/*.jsonl`, `*.parquet`, and `*.tmp` files. Commit small `*.meta.json`, `*.report.md`, pilot FASTAs, and SHA-256 checksums in `docs/RUN_LOG.md`; distribute versioned Parquet snapshots via GitHub Releases and Zenodo.
 - **Consequences:** Keeps repository clones lightweight and fast while maintaining cryptographic verifiability for every dataset release.
 
+### ADR-005: WSL2 12 GB Consumer GPU Memory Policy
+- **Status:** Accepted
+- **Context:** Under WSL2 on a 12 GB consumer GPU (RTX 3060 OC, PCIe 3.0 x16), LocalColabFold/JAX's default `TF_FORCE_UNIFIED_MEMORY=1` with `--max-msa 512:1024` allows XLA allocations to spill into Windows Shared System RAM (`14.5 GB` Shared RAM spillover / `2.4 GB` VRAM observed on `P49823`, `388 aa` padded to `438 aa`), degrading per-model latency to `2,595.7s` (Model 1) and `2,380.4s` (Model 2). Without a persistent compilation cache, XLA also pays repeated compilation penalties across runs.
+- **Decision:** Standardize local WSL2 folding runs on `JAX_COMPILATION_CACHE_DIR`, `TF_FORCE_UNIFIED_MEMORY=0`, `XLA_PYTHON_CLIENT_PREALLOCATE=false`, and `XLA_PYTHON_CLIENT_MEM_FRACTION=0.75`, paired with `--max-msa 256:512` for standard `local_rtx_3060` targets (canonical export block in `docs/DECISIONS.md` and `docs/HARDWARE.md`).
+- **Consequences:** Keeps inference resident in dedicated GDDR6 VRAM (`6.2 GB` VRAM / `0.7 GB` Shared on `P49823`), achieving `85.5s` Model 1, `34.9s` Model 2 (`68x` speedup), and `4m26s` total 5-model + GPU AMBER wall time (mean pLDDT `94.17` vs `94.3`, pTM `0.900` vs `0.901`). Forces fail-fast OOM errors instead of silent PCIe host-RAM spillover when a target exceeds 12 GB headroom.
+
 ---
 
 ## 4. Test Coverage & Quality Logs
@@ -101,6 +114,10 @@
 - **Performance / Throughput Benchmark:**
   - Live Dog full audit (`4,031` entries, `Semaphore(10)`): **`1m32s`** (~43.8 entries/sec), `0` HTTP 429/5xx failures.
   - Live Dingo full audit (`2,945` entries, `Semaphore(10)`): **`1m10s`** (~42.1 entries/sec), `0` HTTP 429/5xx failures.
+  - Phase 3 WSL2 folding smoke test (`smoke_20261230`, LocalColabFold `1.6.3` / `1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`, `alphafold2_ptm`, RTX 3060 OC 12GB; see `docs/HARDWARE.md` and `docs/RUN_LOG.md`):
+    - `P49823` (`388 aa` -> `438 aa` padded) default unified memory (`512:1024`): `14.5 GB` Shared / `2.4 GB` VRAM spillover, Model 1 `2,595.7s`, Model 2 `2,380.4s` (pLDDT `94.3`, pTM `0.901`).
+    - `P49823` pinned VRAM (`ADR-005`, `256:512`): `6.2 GB` VRAM / `0.7 GB` Shared, Model 1 `85.5s`, Model 2 `34.9s` (**`68x` speedup**), full 5-model + GPU AMBER wall time **`4m26s`** (mean pLDDT `94.17`, pTM `0.900`).
+    - `P54835` (`450 aa`) pinned VRAM (`ADR-005`, `256:512`): Rank 1 `model_3` AMBER-relaxed, mean pLDDT `85.26`, pTM `0.790` (`>=90`: `63.6%`, `>=70`: `89.6%`, `<50`: `9.8%`).
 
 ---
 
@@ -108,12 +125,13 @@
 
 - **2026-12-30 — Phase 0 Complete:** Verified UniProtKB `database:alphafolddb` filtering, identified `40,608` Canidae entries lacking AFDB links, and cataloged real edge cases (`P49823`, `A0ABM4Y7F2`, `P49894`, `P01874`, `Q8WMS6`, `O97592`)[cite: 7, 8].
 - **2026-12-30 — Phase 1 Complete (`v0.1.0` Ready):** Built and verified `canidfold` CLI (`32/32` tests passing, `85%` coverage, `100%` on `triage.py`), completed full `UP000805418` Dog (`4,031` entries) and `UP000694391` Dingo (`2,945` entries) audits plus bounded `UP001652641` Red Fox sample (`200` entries), exported 2-target Swiss-Prot pilot FASTA (`P49823`, `P54835`), and finalized open-science repo hygiene files.
+- **2026-12-30 — Phase 3 Smoke Test (`smoke_20261230`) & GPU Memory Policy Validated:** Completed LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`, `alphafold2_ptm`) runs in WSL2 Ubuntu `26.04.1 LTS` on RTX 3060 OC 12GB for both Swiss-Prot pilot targets — `P49823` (mean pLDDT `94.17`, pTM `0.900`, `68x` Model 2 speedup via pinned VRAM, `4m26s` total wall time) and `P54835` (mean pLDDT `85.26`, pTM `0.790`) — with SHA-256 checksums in `docs/RUN_LOG.md`, Mol* hero figures in `docs/assets/` / `README.md`, hardware spec in `docs/HARDWARE.md`, and `ADR-005` in `docs/DECISIONS.md`.
 
 ---
 
 ## Session Resumption Guidance (For Antigravity / Next Session)
 
-1. Read `AGENTS.md`, `.agents/rules/scientific-qa.md`, and this `docs/CHECKPOINT.md` before modifying any file.
+1. Read `AGENTS.md`, `.agents/rules/scientific-qa.md`, `docs/HARDWARE.md`, `docs/JOURNAL.md`, and this `docs/CHECKPOINT.md` before modifying any file.
 2. Check Section 2 (**In Progress** and **Next Up**) and verify `git status` + `uv run pytest -v` before starting new work.
-3. Enforce ADR-001 through ADR-004 (especially no heavy `.parquet`/`.jsonl` commits and no `xref:alphafolddb` regressions).
-4. After completing a milestone or live audit, update Section 2 (Progress Ledger), Section 4 (Coverage/Benchmarks), Section 5 (append-only Timeline), and `docs/RUN_LOG.md`.
+3. Enforce ADR-001 through ADR-005 (no heavy `.parquet`/`.jsonl` commits, no `xref:alphafolddb` regressions, and mandatory pinned-VRAM exports for local WSL2 folding).
+4. After completing a milestone or live audit, update Section 2 (Progress Ledger), Section 4 (Coverage/Benchmarks), Section 5 (append-only Timeline), `docs/RUN_LOG.md`, and append a new entry to `docs/JOURNAL.md`.

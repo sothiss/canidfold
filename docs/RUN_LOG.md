@@ -84,3 +84,21 @@ Append-only register of live UniProtKB / AlphaFold DB v6 audits and exported FAS
 | `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.jsonl` | 7,826,961 | `d4571e1a082b8e1893d8a3d24c1453136b6afb3675e3ea2b6ddfe3f63e227bb4` |
 | `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.parquet` | 5,677,390 | `d7d49d8603fed6427191f75501124da6f040e901b945ded6afb84482bdab8200` |
 | `data/manifests/canidfold_taxon9608_UP000694391_20261230T190751Z.meta.json` | 475 | `af6ba442b9e09b6664097d4e00ea6813e46267179eac3154ca362a99fb298f42` |
+
+---
+
+## 2026-12-30 — Phase 3 WSL2 Folding Smoke Test (`smoke_20261230`)
+
+- **Software:** LocalColabFold `1.6.3` (`1b5ff19cd16515b6e7d888d0ebeb3f4872ea66d9`), `alphafold2_ptm`
+- **Parameters:** `5` models, `3` recycles, `--templates`, `--max-msa 256:512`, `--amber --num-relax 1 --use-gpu-relax`
+- **Hardware & Memory Policy:** RTX 3060 OC 12GB in WSL2 Ubuntu `26.04.1 LTS` under [ADR-005](DECISIONS.md#adr-005-wsl2-12-gb-consumer-gpu-memory-policy) (see [HARDWARE.md](HARDWARE.md))
+- **Input FASTA:** `data/fasta/pilot_local_rtx_3060.fasta` (`2` Swiss-Prot reviewed `local_rtx_3060` targets)
+
+| Target | Length | Provenance Header | Rank 1 Structure | Mean pLDDT | pTM | `>=90` | `>=70` | `<50` | SHA-256 |
+|---|---:|---|---|---:|---:|---:|---:|---:|---|
+| `P49823` (`PDHA1`) | `388 aa` | `P49823\|9615\|2\|F2DEC6B9D5370AC3` | `P49823_relaxed_rank_001_alphafold2_ptm_model_2_seed_000.pdb` | `94.17` | `0.900` | `92.5%` | `92.8%` | `6.7%` | `fc6a2472bf4638c329e21ad94f81f4dde0ca4742778ef6cb520ab0dbe19e654b` |
+| `P54835` (`TUFM`) | `450 aa` | `P54835\|9615\|2\|75A26E015DF22181` | `P54835_relaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb` | `85.26` | `0.790` | `63.6%` | `89.6%` | `9.8%` | `a2fd7c2f692ab41aec500bd8cd5bb5157985398282cc2152a517e6205395a37c` |
+
+- **Mol* pLDDT Visualization Figures (committed):**
+  - `docs/assets/p49823_plddt.png` (`470,168` bytes)
+  - `docs/assets/p54835_plddt.png` (`586,864` bytes)

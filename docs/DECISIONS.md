@@ -25,3 +25,17 @@ This document mirrors the accepted architectural decisions governing `canidfold`
 - **Context:** Full proteome manifests (`UP000805418` = 10.36 MB JSONL / 7.39 MB Parquet; Red Fox estimated ~80 MB JSONL) bloat Git history and risk GitHub's 100 MB file limit.
 - **Decision:** `.gitignore` all `data/manifests/*.jsonl`, `data/manifests/*.parquet`, and `*.tmp` files. Commit small `*.meta.json`, `*.report.md`, pilot FASTAs, and SHA-256 checksums in `docs/RUN_LOG.md`; distribute versioned Parquet snapshots via GitHub Releases and Zenodo.
 - **Consequences:** Keeps repository clones lightweight and fast while maintaining cryptographic verifiability for every dataset release.
+
+## ADR-005: WSL2 12 GB Consumer GPU Memory Policy
+- **Status:** Accepted
+- **Context:** Under WSL2 on a 12 GB consumer GPU (RTX 3060 OC, PCIe 3.0 x16), LocalColabFold/JAX's default `TF_FORCE_UNIFIED_MEMORY=1` with `--max-msa 512:1024` allows XLA allocations to spill into Windows Shared System RAM (`14.5 GB` Shared RAM spillover / `2.4 GB` VRAM observed on `P49823`, `388 aa` padded to `438 aa`), degrading per-model latency to `2,595.7s` (Model 1) and `2,380.4s` (Model 2). Without a persistent compilation cache, XLA also pays repeated compilation penalties across runs.
+- **Decision:** Standardize local WSL2 folding runs on four mandatory environment exports — `JAX_COMPILATION_CACHE_DIR`, `TF_FORCE_UNIFIED_MEMORY=0`, `XLA_PYTHON_CLIENT_PREALLOCATE=false`, and `XLA_PYTHON_CLIENT_MEM_FRACTION=0.75` — paired with `--max-msa 256:512` for standard `local_rtx_3060` targets and documented in `docs/HARDWARE.md`:
+
+  ```bash
+  export JAX_COMPILATION_CACHE_DIR="${HOME}/.cache/jax"
+  export TF_FORCE_UNIFIED_MEMORY=0
+  export XLA_PYTHON_CLIENT_PREALLOCATE=false
+  export XLA_PYTHON_CLIENT_MEM_FRACTION=0.75
+  ```
+
+- **Consequences:** Keeps inference resident in dedicated GDDR6 VRAM (`6.2 GB` VRAM / `0.7 GB` Shared on `P49823`), achieving `85.5s` Model 1, `34.9s` Model 2 (`68x` speedup), and `4m26s` total 5-model + GPU AMBER wall time while preserving structural accuracy (mean pLDDT `94.17` vs `94.3`, pTM `0.900` vs `0.901`). Forces fail-fast OOM errors instead of silent PCIe host-RAM spillover when a target exceeds 12 GB headroom, reinforcing ADR-002's `local_rtx_3060` / `local_rtx_3060_caution` boundaries.

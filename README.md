@@ -38,6 +38,17 @@ Every audited accession is validated with Pydantic v2 and assigned to a single `
 
 ---
 
+## Pilot Folding Results (`smoke_20261230`)
+
+Both Swiss-Prot reviewed `local_rtx_3060` pilot targets were folded locally on an RTX 3060 OC 12GB in WSL2 Ubuntu `26.04.1 LTS` using LocalColabFold `1.6.3` (`alphafold2_ptm`, `5` models, `3` recycles, `--templates`, `--max-msa 256:512`, `--amber --num-relax 1 --use-gpu-relax`). See [`docs/HARDWARE.md`](docs/HARDWARE.md) for the sanitized workstation specification and benchmark (`68x` warm-model speedup via pinned VRAM), [`ADR-005`](docs/DECISIONS.md#adr-005-wsl2-12-gb-consumer-gpu-memory-policy) for the WSL2 memory policy, [`scripts/fold_batch.sh`](scripts/fold_batch.sh) for the batch runner, [`docs/RUN_LOG.md`](docs/RUN_LOG.md) for SHA-256 checksums, and [`docs/JOURNAL.md`](docs/JOURNAL.md) for the append-only engineering journal.
+
+| **`P49823` (`PDHA1`, 388 aa)** — `P49823\|9615\|2\|F2DEC6B9D5370AC3` | **`P54835` (`TUFM`, 450 aa)** — `P54835\|9615\|2\|75A26E015DF22181` |
+| :---: | :---: |
+| ![P49823 pLDDT](docs/assets/p49823_plddt.png) | ![P54835 pLDDT](docs/assets/p54835_plddt.png) |
+| Rank 1 (`model_2`, AMBER-relaxed) · mean pLDDT **`94.17`** · pTM **`0.900`**<br>`>=90`: `92.5%` · `>=70`: `92.8%` · `<50`: `6.7%` | Rank 1 (`model_3`, AMBER-relaxed) · mean pLDDT **`85.26`** · pTM **`0.790`**<br>`>=90`: `63.6%` · `>=70`: `89.6%` · `<50`: `9.8%` |
+
+---
+
 ## Quick Start
 
 Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/).
@@ -125,6 +136,15 @@ canidfold/
 │   └── cli.py                # Typer CLI (audit, summarize, export-fasta)
 ├── tests/
 │   └── test_triage.py        # Deterministic tests pinned to verified Canidae accessions
+├── scripts/
+│   └── fold_batch.sh         # WSL2 ADR-005 LocalColabFold batch runner
+├── docs/
+│   ├── HARDWARE.md           # Sanitized workstation spec & WSL2 folding benchmark
+│   ├── DECISIONS.md          # Architecture Decision Records (ADR-001 to ADR-005)
+│   ├── RUN_LOG.md            # Append-only audit & folding run log with SHA-256 hashes
+│   ├── JOURNAL.md            # Append-only engineering & scientific journal
+│   ├── CHECKPOINT.md         # Live milestone and session resumption tracker
+│   └── assets/               # Mol* pLDDT hero renders (smoke_20261230)
 └── data/manifests/           # Versioned audit outputs (.jsonl / .parquet)
 
 ```
