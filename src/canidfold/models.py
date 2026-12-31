@@ -175,3 +175,137 @@ class AuditRunMetadata(BaseModel):
         if value.tzinfo is None:
             return value.replace(tzinfo=UTC)
         return value.astimezone(UTC)
+
+
+class FastaProvenance(BaseModel):
+    """Validated provenance metadata parsed from a FASTA record header and sequence."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    accession: str = Field(min_length=1)
+    header: str = Field(min_length=1)
+    taxon_id: int | None = Field(default=None, ge=1)
+    sequence_version: int | None = Field(default=None, ge=1)
+    sequence_crc64: str | None = None
+    sequence: str = Field(min_length=1)
+    sequence_length: int = Field(ge=1)
+
+    @field_validator("sequence")
+    @classmethod
+    def _normalize_sequence(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if not normalized:
+            raise ValueError("Sequence must not be empty after stripping whitespace.")
+        return normalized
+
+    @model_validator(mode="after")
+    def _check_sequence_length(self) -> FastaProvenance:
+        if len(self.sequence) != self.sequence_length:
+            raise ValueError(
+                f"Sequence length mismatch for {self.accession}: "
+                f"len(sequence)={len(self.sequence)} != sequence_length={self.sequence_length}"
+            )
+        return self
+
+
+class PlddtSummary(BaseModel):
+    """Summary pLDDT confidence metrics and optional pTM for a rank-1 model."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    residue_count: int = Field(ge=1)
+    mean_plddt: float = Field(ge=0.0, le=100.0)
+    pct_ge_90: float = Field(ge=0.0, le=100.0)
+    pct_ge_70: float = Field(ge=0.0, le=100.0)
+    pct_lt_50: float = Field(ge=0.0, le=100.0)
+    ptm: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class UniProtTargetProvenance(BaseModel):
+    """Merged UniProtKB and FASTA provenance attached to a packaged ModelCIF target."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    accession: str = Field(min_length=1)
+    uniprot_id: str | None = None
+    reviewed: bool | None = None
+    protein_name: str | None = None
+    gene_name: str | None = None
+    organism_name: str | None = None
+    taxon_id: int | None = Field(default=None, ge=1)
+    proteome_ids: list[str] = Field(default_factory=list)
+    sequence_version: int | None = Field(default=None, ge=1)
+    sequence_crc64: str | None = None
+    last_sequence_update_date: date | None = None
+    uniprot_release: str | None = None
+    gap_reason: GapReason | None = None
+    compute_tier: ComputeTier | None = None
+    fasta_header: str | None = None
+    provenance_sources: list[str] = Field(default_factory=list)
+
+
+class ModelCifTargetRecord(BaseModel):
+    """Validated per-target entry recorded inside ``modelcif_manifest.json``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target: str = Field(min_length=1)
+    entry_id: str = Field(min_length=1)
+    cif_filename: str = Field(min_length=1)
+    cif_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    cif_bytes: int = Field(ge=1)
+    source_pdb_filename: str = Field(min_length=1)
+    source_pdb_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_scores_filename: str = Field(min_length=1)
+    source_scores_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    is_relaxed: bool
+    atom_count: int = Field(ge=1)
+    model_preset: str = Field(min_length=1)
+    model_index: int | None = Field(default=None, ge=1)
+    seed: int | None = Field(default=None, ge=0)
+    plddt: PlddtSummary
+    provenance: UniProtTargetProvenance
+    qa_flags: list[str] = Field(default_factory=list)
+    validated: bool = True
+
+
+class ModelCifManifest(BaseModel):
+    """Top-level manifest emitted alongside validated ModelCIF files."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = "1.0.0"
+    packaged_at: datetime
+    tool_version: str = "0.1.0"
+    license: str = "CC-BY-4.0"
+    software_name: str = "LocalColabFold"
+    software_version: str = Field(min_length=1)
+    software_commit: str | None = None
+    model_preset: str | None = None
+    run_dir_name: str = Field(min_length=1)
+    target_count: int = Field(ge=1)
+    checksums: dict[str, str]
+    targets: list[ModelCifTargetRecord]
+
+    @field_validator("packaged_at")
+    @classmethod
+    def _ensure_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
+    @model_validator(mode="after")
+    def _validate_targets_and_checksums(self) -> ModelCifManifest:
+        if len(self.targets) != self.target_count:
+            raise ValueError(
+                f"target_count ({self.target_count}) does not match "
+                f"len(targets) ({len(self.targets)})."
+            )
+        expected: dict[str, str] = {}
+        for rec in self.targets:
+            if rec.cif_filename in expected:
+                raise ValueError(f"Duplicate cif_filename in manifest: {rec.cif_filename}")
+            expected[rec.cif_filename] = rec.cif_sha256
+        if self.checksums != expected:
+            raise ValueError("Manifest checksums mapping does not match targets 1:1.")
+        return self

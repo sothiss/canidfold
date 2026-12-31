@@ -14,10 +14,12 @@ from typing import Annotated
 import pyarrow as pa
 import pyarrow.parquet as pq
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
 from canidfold.afdb import DEFAULT_MAX_CONCURRENCY, check_afdb_batch
+from canidfold.modelcif_packager import ModelCifPackagingError, package_run_to_modelcif
 from canidfold.models import AuditRunMetadata, CanidProteinAudit, ComputeTier
 from canidfold.triage import build_protein_audit
 from canidfold.uniprot import fetch_uniprot_entries
@@ -479,3 +481,89 @@ def export_fasta(
         console.print(f"[green]Exported {len(filtered)} FASTA entries to[/green] {out}")
     else:
         typer.echo(fasta_text, nl=False)
+
+
+@app.command("package-modelcif")
+def package_modelcif(
+    run_dir: Annotated[
+        Path,
+        typer.Option("--run-dir", help="Directory containing LocalColabFold rank-1 outputs."),
+    ],
+    out_dir: Annotated[
+        Path,
+        typer.Option("--out-dir", help="Output directory for validated .cif files and manifest."),
+    ],
+    manifest: Annotated[
+        Path | None,
+        typer.Option("--manifest", help="Optional .parquet or .jsonl audit manifest."),
+    ] = None,
+    fasta: Annotated[
+        Path | None,
+        typer.Option("--fasta", help="Optional FASTA with acc|taxon|seq_ver|crc64 headers."),
+    ] = None,
+    software_version: Annotated[
+        str | None,
+        typer.Option("--software-version", help="Override detected LocalColabFold version."),
+    ] = None,
+    software_commit: Annotated[
+        str | None,
+        typer.Option("--software-commit", help="Override detected LocalColabFold git commit."),
+    ] = None,
+    model_preset: Annotated[
+        str | None,
+        typer.Option("--model-preset", help="Override detected model preset."),
+    ] = None,
+    uniprot_release: Annotated[
+        str | None,
+        typer.Option("--uniprot-release", help="Override UniProt release string."),
+    ] = None,
+) -> None:
+    """Package LocalColabFold rank-1 outputs into validated ModelCIF files and manifest."""
+    try:
+        mcif_manifest, manifest_out = package_run_to_modelcif(
+            run_dir=run_dir,
+            out_dir=out_dir,
+            manifest_path=manifest,
+            fasta_path=fasta,
+            software_version=software_version,
+            software_commit=software_commit,
+            model_preset=model_preset,
+            uniprot_release=uniprot_release,
+        )
+    except (FileNotFoundError, ModelCifPackagingError, ValueError, ValidationError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    table = Table(title="Packaged ModelCIF Targets")
+    table.add_column("Target", style="cyan")
+    table.add_column("Length", justify="right")
+    table.add_column("Mean pLDDT", justify="right")
+    table.add_column("pTM", justify="right")
+    table.add_column(">=90%", justify="right")
+    table.add_column(">=70%", justify="right")
+    table.add_column("<50%", justify="right")
+    table.add_column("QA Flags")
+    table.add_column("CIF File")
+    table.add_column("SHA-256 (prefix)")
+
+    for rec in mcif_manifest.targets:
+        ptm_str = f"{rec.plddt.ptm:.4f}" if rec.plddt.ptm is not None else "n/a"
+        qa_str = ", ".join(rec.qa_flags) if rec.qa_flags else "none"
+        table.add_row(
+            rec.target,
+            str(rec.plddt.residue_count),
+            f"{rec.plddt.mean_plddt:.2f}",
+            ptm_str,
+            f"{rec.plddt.pct_ge_90:.1f}%",
+            f"{rec.plddt.pct_ge_70:.1f}%",
+            f"{rec.plddt.pct_lt_50:.1f}%",
+            qa_str,
+            rec.cif_filename,
+            rec.cif_sha256[:12],
+        )
+
+    console.print(table)
+    console.print(
+        f"[green]Packaged {mcif_manifest.target_count} ModelCIF file(s) to[/green] {out_dir}"
+    )
+    console.print(f"[green]Wrote manifest:[/green] {manifest_out}")
