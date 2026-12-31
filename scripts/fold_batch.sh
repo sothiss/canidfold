@@ -34,4 +34,5 @@ exec pixi run colabfold_batch \
   --recompile-padding 50 \
   "$@" \
   "${FASTA_PATH}" \
-  "${OUT_DIR}"
+  "${OUT_DIR}" \
+  </dev/null
